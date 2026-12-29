@@ -1,19 +1,45 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><title>失眠第七夜</title>
 <meta name="description" content="失眠第七夜：黑白红涂鸦风格的俯视角房间探索小游戏。睡不着的阿眠靠扔羊打怪。电脑用键盘，手机用屏幕按键。">
-<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="失眠第七夜">
+<meta name="theme-color" content="#0d0b10">
 <style>*{box-sizing:border-box;margin:0}html,body{height:100%}body{background:#0d0b10;display:grid;place-items:center;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-family:"Hannotate SC","ZCOOL KuaiLe",sans-serif}
 #c{display:block;width:min(100vw,177.78vh);aspect-ratio:16/9;cursor:crosshair}[hidden]{display:none!important}
 #hint{position:fixed;bottom:10px;left:50%;transform:translateX(-50%);padding:8px 18px;background:#c8323a;color:#fff;font-size:18px;border-radius:10px;pointer-events:none;white-space:nowrap}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#efe8d8;font-size:22px}
-#stick,#pad button{position:fixed;touch-action:none;border:3px solid #efe8d8;background:rgba(22,19,26,.5);color:#efe8d8;border-radius:50%;padding:0;font:inherit;-webkit-tap-highlight-color:transparent}
-#stick{left:18px;bottom:18px;width:124px;height:124px}#knob{position:absolute;inset:34px;border-radius:50%;background:#efe8d8;opacity:.85;pointer-events:none}
-#pad button{width:62px;height:62px;font-size:22px}#pad button:active{background:#c8323a}#pad .j{right:18px;bottom:18px;width:92px;height:92px;font-size:32px;background:rgba(200,50,58,.72)}#pad .u{right:122px;bottom:18px}#pad .b{right:34px;bottom:122px}#pad .p{left:50%;margin-left:-23px;top:8px;width:46px;height:46px;font-size:18px}
-@media(orientation:portrait) and (pointer:coarse){body{place-items:start center;padding-top:12vh}}</style></head>
+html,body{overscroll-behavior:none;touch-action:none;-webkit-text-size-adjust:100%}
+body{position:fixed;inset:0;--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+.mobile{padding:var(--t) var(--r) var(--b) var(--l);grid-template-columns:100%;grid-template-rows:100%}
+.mobile{--view:100vh}@supports(height:100dvh){.mobile{--view:100dvh;height:100dvh}}
+.mobile #c{width:min(100%,calc((var(--view) - var(--t) - var(--b)) * 16 / 9));cursor:none}
+#pad,#turn{position:fixed;inset:var(--t) var(--r) var(--b) var(--l);touch-action:none}
+#pad{--size:clamp(102px,34vh,158px);--bottom:clamp(9px,4vh,34px);pointer-events:none}
+#pad button,.stick,.stick b{position:absolute;display:grid;place-items:center;touch-action:none;border:3px solid #efe8d8;border-radius:48% 52% 47% 53% / 54% 45% 55% 46%;background:rgba(22,19,26,.65);color:#fffdf6;padding:0;font:700 21px "Hannotate SC","ZCOOL KuaiLe","Kaiti SC",serif;box-shadow:0 0 0 1.5px #16131a;user-select:none;-webkit-tap-highlight-color:transparent}
+.stick{width:var(--size);height:var(--size);bottom:var(--bottom);opacity:.66}
+#stick{left:12px;opacity:.38;pointer-events:none}
+#throw{right:12px;pointer-events:auto;opacity:.81}
+.stick:after,#pad button:after{content:"";position:absolute;inset:-4px -2px -2px -5px;border-radius:52% 48% 53% 47% / 45% 56% 44% 55%;border:1.5px solid #efe8d8;transform:rotate(-14deg);pointer-events:none}
+.stick:before{content:"";position:absolute;inset:10%;border-radius:50%;border:2px dashed #efe8d88a}
+#pad .stick b{width:47%;height:47%;pointer-events:none;background:#efe8d8;color:#16131a;transform:rotate(-5deg);font-size:23px}
+#pad #throw b,#pad button.lit,#pad button.pressed{background:#d61f2c;color:#fffdf6;opacity:1}
+#pad .stick.active{opacity:.76;background:rgba(22,19,26,.42)}
+#pad button{pointer-events:auto;width:52px;height:52px;right:13px;bottom:calc(var(--bottom) + var(--size) + 17px);transform:rotate(5deg);opacity:.78}
+#pad #take{right:79px;transform:rotate(-6deg);opacity:.59}
+#pad #take.lit,#pad #take.pressed{opacity:1;box-shadow:0 0 0 3px #d61f2c,0 0 14px #ff4b56}
+#pad #stop{width:48px;height:48px;top:var(--stop,21%);bottom:auto;transform:rotate(-4deg);font-size:19px}
+#pad.transition>:not(#stop){display:none}
+#turn{inset:0;background:#16131a;display:grid;place-content:center;justify-items:center;color:#efe8d8;font-size:clamp(22px,7vw,38px);font-weight:bold;gap:16px}
+#turn canvas{width:min(56vw,250px);height:auto}#turn span{transform:rotate(-4deg);border-bottom:4px solid #d61f2c;padding:0 8px 8px}
+</style></head>
 <body><canvas id="c" aria-label="失眠第七夜游戏画面"></canvas>
 <div id="load">羊还在路上，稍等一下</div>
 <div id="hint" hidden>点一下画面，就能用键盘玩</div>
-<div id="pad" hidden><div id="stick"><div id="knob"></div></div><button class="j" data-k="KeyJ">扔</button><button class="u" data-k="Space">拿</button><button class="b" data-k="KeyK">炸</button><button class="p" data-k="Escape">停</button></div>
+<div id="pad" hidden>
+<div id="stick" class="stick"><b>走</b></div><div id="throw" class="stick"><b>扔</b></div>
+<button id="take">拿</button><button id="bomb">炸</button><button id="stop">停</button></div>
+<div id="turn" hidden><canvas width="460" height="288"></canvas><span>把手机横过来</span></div>
 <script>// data.js
 'use strict';
 // 通用工具 + 数据表。这个文件不碰画布，命令行测试也会加载它。
@@ -765,7 +791,7 @@ Object.assign(AI, {
     else if (e.st === 'wdash') { e.wind = clamp(1 - e.cd / .72, 0, 1); if (e.cd > .22) { e.lx = c.ux; e.ly = c.uy; } if (e.cd <= 0) { e.st = 'dash'; e.cd = .62; fx('dash'); } }
     else if (e.st === 'dash') { e.vx = e.lx * 610; e.vy = e.ly * 610; e.wind = 0; const hitW = e.x <= R.x0 + e.r * .86 || e.x >= R.x1 - e.r * .86 || e.y <= R.y0 + e.r * .52 || e.y >= R.y1 - e.r * .6; if (e.cd <= 0 || (hitW && e.cd < .45)) { quake(14); fx('slam'); rest(e, 1.1); e.stun = hitW ? 1.1 : .5; if (hitW) word('撞到头', e.x, e.y - 130, 1.6); } }
     else if (e.st === 'lurk') { // 躲猫猫：红眼睛的那双是真的，用羊砸中就把它揪出来
-      if (!e.n) { e.n = 1; e.under = true; e.cd = 2.7; fx('ink'); burst(e.x, e.y, 26, 'ink', 320); const n = 3 + ph, a0 = rnd(TAU), S1 = Array.from({ length: n }, (_, i) => { const a = a0 + i / n * TAU; return { x: CX + Math.cos(a) * 330, y: CY + Math.sin(a) * 158 }; }); e.real = uid() % n; e.spots = S1; e.eye = addHz('eyes', { spots: S1, real: e.real, delay: 99 }); e.x = S1[e.real].x; e.y = S1[e.real].y; }
+      if (!e.n) { e.n = 1; e.under = true; e.cd = ph === 3 ? 3.6 : 2.7; fx('ink'); burst(e.x, e.y, 26, 'ink', 320); const n = 3 + ph, a0 = rnd(TAU), S1 = Array.from({ length: n }, (_, i) => { const a = a0 + i / n * TAU; return { x: CX + Math.cos(a) * 330, y: CY + Math.sin(a) * 158 }; }); e.real = uid() % n; e.spots = S1; e.eye = addHz('eyes', { spots: S1, real: e.real, delay: 99 }); e.x = S1[e.real].x; e.y = S1[e.real].y; }
       if (S.shots.some(s => !s.dead && dist(s, e) < 58)) { e.eye.t = 999; e.under = false; rest(e, .8); e.stun = 2; fx('squeak'); word('找到你了！', e.x, e.y - 130, 2); burst(e.x, e.y, 20, 'ink', 260); }
       else if (e.cd <= 0) { e.eye.t = 999; e.under = false; fx('roar2'); quake(12); e.lx = c.ux; e.ly = c.uy; e.st = 'dash'; e.cd = .6; e.spots.forEach((s, i) => { if (i !== e.real) S.hz.push({ k: 'hand', x: clamp(p.x + rnd(-150, 150), R.x0 + 40, R.x1 - 40), y: clamp(p.y + rnd(-110, 110), R.y0 + 36, R.y1 - 30), r: 50, side: s.x < CX ? 1 : -1, t: 0, delay: .85 + i * .14, dur: .16, id: uid() }); }); } }
     else rest(e, .8);
@@ -1073,8 +1099,9 @@ Art.room = (g, rm) => {
   g.drawImage(WALLS[fr() % 3], 0, 0, W, H); const v = rm.deep ? 4 : rm.type === 'boss' ? 3 : rm.paper; g.drawImage(PAPERS[v], 0, 0, PAPERS[v].width, PAPERS[v].height, R.x0 - 13, R.y0 - 9, R.x1 - R.x0 + 26, R.y1 - R.y0 + 22);
   // 墙上挂的东西
   seed(rm.seed); const s = seeded(rm.seed), kinds = shuffle(['win', 'photo', 'clock', 'draw', 'cal', 'hang'], s); [326, 862].forEach((x, i) => at(g, x + s() * 60, 70, () => Art.decor(g, rm.type === 'boss' || rm.deep ? 'eyes' : kinds[i], s), (s() - .5) * .08));
-  if (rm.type === 'start' && !rm.deep) { g.globalAlpha = .62; const c = [[400, 268, 'WASD 走路'], [880, 268, 'J 扔羊　L 往身后扔'], [400, 520, 'K 放闹钟炸弹'], [880, 520, '空格 拿东西、用道具']]; for (const [x, y, t] of c) at(g, x, y, () => text(g, t, 0, 0, 27), (x - 640) * .0001); text(g, '方向键能直接定方向', 880, 300, 19); text(g, '有些东西是一对，凑凑看', CX, 588, 20); text(g, '第一夜：床底下', CX, 206, 25, RED); g.globalAlpha = 1; }
-  else { g.globalAlpha = .4; const x = R.x0 + 190 + s() * 520, y = s() < .5 ? R.y0 + 58 : R.y1 - 30; at(g, x, y, () => text(g, rm.line, 0, 0, 22), (s() - .5) * .12); g.globalAlpha = .28; const X = R.x0 + 90 + s() * 740, Y = R.y0 + 90 + s() * 270, k = s(); if (k < .3) { const q = []; for (let i = 0; i < 40; i++) q.push([X + Math.cos(i * .52) * i, Y + Math.sin(i * .52) * i * .7]); ln(g, q, 2, INK, 1); } else if (k < .6) for (let i = 0; i < 3; i++) at(g, X + i * 44, Y, () => Art.sheep(g, 1.1), 0); else { box(g, X - 40, Y - 14, 80, 34, null, 2.4); ln(g, [[X - 40, Y - 14], [X - 40, Y - 42]], 2.4); dot(g, X - 24, Y - 20, 7, 6); scrib(g, X, Y + 34, 34, 8, 15, 2); } g.globalAlpha = 1; }
+  if (rm.type === 'start' && !rm.deep && TOUCH.on) TOUCH.floor();
+  else if (rm.type === 'start' && !rm.deep) { g.globalAlpha = .62; const c = [[400, 268, 'WASD 走路'], [880, 268, 'J 扔羊　L 往身后扔'], [400, 520, 'K 放闹钟炸弹'], [880, 520, '空格 拿东西、用道具']]; for (const [x, y, t] of c) at(g, x, y, () => text(g, t, 0, 0, 27), (x - 640) * .0001); text(g, '方向键能直接定方向', 880, 300, 19); text(g, '有些东西是一对，凑凑看', CX, 588, 20); text(g, '第一夜：床底下', CX, 206, 25, RED); g.globalAlpha = 1; }
+  else { g.globalAlpha = .4; const x = R.x0 + 190 + s() * 520, y = s() < .5 ? R.y0 + 58 : R.y1 - 30; at(g, x, y, () => text(g, rm.line, 0, 0, TOUCH.on ? 28 : 22), (s() - .5) * .12); g.globalAlpha = .28; const X = R.x0 + 90 + s() * 740, Y = R.y0 + 90 + s() * 270, k = s(); if (k < .3) { const q = []; for (let i = 0; i < 40; i++) q.push([X + Math.cos(i * .52) * i, Y + Math.sin(i * .52) * i * .7]); ln(g, q, 2, INK, 1); } else if (k < .6) for (let i = 0; i < 3; i++) at(g, X + i * 44, Y, () => Art.sheep(g, 1.1), 0); else { box(g, X - 40, Y - 14, 80, 34, null, 2.4); ln(g, [[X - 40, Y - 14], [X - 40, Y - 42]], 2.4); dot(g, X - 24, Y - 20, 7, 6); scrib(g, X, Y + 34, 34, 8, 15, 2); } g.globalAlpha = 1; }
 };
 Art.decor = (g, k, s) => {
   if (k === 'win') { box(g, -60, -48, 120, 96, PAPER, 5, PAPER); box(g, -53, -41, 106, 82, '#26212b', 3); blob(g, oval(14, -4, 22, 22), PAPER, 0); blob(g, oval(24, -9, 19, 20), '#26212b', 0); ln(g, [[0, -41], [0, 41]], 4, PAPER); ln(g, [[-53, 0], [53, 0]], 4, PAPER); }
@@ -1114,7 +1141,7 @@ Art.shot = (g, s) => { seed(s.id % 99); const d = s.vx < -40 ? -1 : 1; g.scale(d
 Art.eshot = (g, s) => { seed(s.id % 99); if (s.sheep) { g.scale(s.vx < 0 ? -1 : 1, 1); Art.sheep(g, 1.15, Math.sin(s.t * 30) * 3, { evil: 1 }); return; } scrib(g, 0, 0, 10, 10, 11, 3, RED); blob(g, oval(0, 0, 10, 10, 8), null, 3, RED); dot(g, -2, -2, 2.4, 2.4, WHITE); };
 Art.part = (g, q) => { _r = seeded(q.id % 9999); const c = q.kind === 'blood' ? RED : INK; if (q.kind === 'paper') { g.rotate(q.a); poly(g, [[-6 * q.s, -4], [6 * q.s, -5], [5 * q.s, 5], [-5 * q.s, 4]], WHITE, 2); return; } if (q.id % 3) dot(g, 0, 0, 3.6 * q.s, undefined, c); else { g.rotate(q.a); ln(g, [[-7 * q.s, 0], [0, 4], [7 * q.s, 0]], 2.4, c); } };
 Art.fx = (g, f) => { seed(f.id % 999); const q = f.t / f.life; if (f.k === 'corpse') { // 被擦掉的那只打着转飞出去
-    const e = 1 - Math.pow(1 - q, 2.2); g.globalAlpha = clamp((1 - q) * 2.6, 0, 1); g.translate(f.vx * e * .42, f.vy * e * .42 - Math.sin(Math.min(1, q * 1.15) * Math.PI) * 58 - 26); g.rotate(f.sp * q * .8); const z = (f.e.elite ? 1.16 : 1) * (1.12 - q * .5); g.scale(z * (q < .12 ? 1.25 : 1), z * (q < .12 ? .8 : 1)); g.translate(0, 26); Art[f.e.k](g, f.e); g.globalAlpha = 1; return; } if (f.k === 'word') { g.globalAlpha = Math.min(1, (1 - q) * 3); g.rotate(f.a); const s = f.s * (q < .15 ? .6 + q * 4 : 1.2 - q * .15); g.translate(0, -q * 26); g.scale(s, s); g.font = `900 25px ${KAI}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = PAPER; g.strokeText(f.w, 0, 0); g.fillStyle = RED; g.fillText(f.w, 0, 0); } else if (f.k === 'hit') { g.rotate(f.a); g.globalAlpha = 1 - q * q; const e = 1 - Math.pow(1 - q, 3), r = (16 + e * 34) * f.s; if (q < .55) { const n = 14; poly(g, Array.from({ length: n }, (_, i) => { const a = i / n * TAU, k = (i % 2 ? .5 : 1.1) * r * (Math.abs(Math.cos(a)) * .5 + .72); return [Math.cos(a) * k, Math.sin(a) * k]; }), q < .28 ? WHITE : RED, 4.4, q < .28 ? RED : INK, 3); } for (let i = 0; i < 5; i++) { const a = (i - 2) * .36, l = r * (1.1 + (i % 2) * .4); ln(g, [[Math.cos(a) * r * .9, Math.sin(a) * r * .9], [Math.cos(a) * (r + l * e), Math.sin(a) * (r + l * e)]], 6.5 * (1 - q), i % 2 ? RED : INK, 1.4); } } else { const r = (f.small ? 64 : 125) * (1 - Math.pow(1 - q, 3)); g.globalAlpha = 1 - q * q; const n = 22, a = i => i / n * TAU; poly(g, Array.from({ length: n }, (_, i) => { const k = (i % 2 ? .62 : 1.08) * r; return [Math.cos(a(i)) * k, Math.sin(a(i)) * k * .8 - 10]; }), q < .22 ? WHITE : null, 7, q < .22 ? INK : RED, 7); poly(g, Array.from({ length: n }, (_, i) => { const k = (i % 2 ? .4 : .72) * r; return [Math.cos(a(i)) * k, Math.sin(a(i)) * k * .8 - 10]; }), q < .5 ? INK : null, 4, INK, 6); } };
+    const e = 1 - Math.pow(1 - q, 2.2); g.globalAlpha = clamp((1 - q) * 2.6, 0, 1); g.translate(f.vx * e * .42, f.vy * e * .42 - Math.sin(Math.min(1, q * 1.15) * Math.PI) * 58 - 26); g.rotate(f.sp * q * .8); const z = (f.e.elite ? 1.16 : 1) * (1.12 - q * .5); g.scale(z * (q < .12 ? 1.25 : 1), z * (q < .12 ? .8 : 1)); g.translate(0, 26); Art[f.e.k](g, f.e); g.globalAlpha = 1; return; } if (f.k === 'word') { g.globalAlpha = Math.min(1, (1 - q) * 3); g.rotate(f.a); const s = f.s * (q < .15 ? .6 + q * 4 : 1.2 - q * .15); g.translate(0, -q * 26); g.scale(s, s); g.font = `900 ${TOUCH.on ? 28 : 25}px ${KAI}`; g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 7; g.strokeStyle = PAPER; g.strokeText(f.w, 0, 0); g.fillStyle = RED; g.fillText(f.w, 0, 0); } else if (f.k === 'hit') { g.rotate(f.a); g.globalAlpha = 1 - q * q; const e = 1 - Math.pow(1 - q, 3), r = (16 + e * 34) * f.s; if (q < .55) { const n = 14; poly(g, Array.from({ length: n }, (_, i) => { const a = i / n * TAU, k = (i % 2 ? .5 : 1.1) * r * (Math.abs(Math.cos(a)) * .5 + .72); return [Math.cos(a) * k, Math.sin(a) * k]; }), q < .28 ? WHITE : RED, 4.4, q < .28 ? RED : INK, 3); } for (let i = 0; i < 5; i++) { const a = (i - 2) * .36, l = r * (1.1 + (i % 2) * .4); ln(g, [[Math.cos(a) * r * .9, Math.sin(a) * r * .9], [Math.cos(a) * (r + l * e), Math.sin(a) * (r + l * e)]], 6.5 * (1 - q), i % 2 ? RED : INK, 1.4); } } else { const r = (f.small ? 64 : 125) * (1 - Math.pow(1 - q, 3)); g.globalAlpha = 1 - q * q; const n = 22, a = i => i / n * TAU; poly(g, Array.from({ length: n }, (_, i) => { const k = (i % 2 ? .62 : 1.08) * r; return [Math.cos(a(i)) * k, Math.sin(a(i)) * k * .8 - 10]; }), q < .22 ? WHITE : null, 7, q < .22 ? INK : RED, 7); poly(g, Array.from({ length: n }, (_, i) => { const k = (i % 2 ? .4 : .72) * r; return [Math.cos(a(i)) * k, Math.sin(a(i)) * k * .8 - 10]; }), q < .5 ? INK : null, 4, INK, 6); } };
 Art.hz = (g, h) => { // 预警和落下的招
   seed(h.id % 999); const q = clamp(h.t / h.delay, 0, 1), on = h.t >= h.delay, f = on ? clamp(1 - (h.t - h.delay - h.dur) / .25, 0, 1) : 1; g.globalAlpha = f;
   if (h.k === 'line') { const dx = h.x1 - h.x0, dy = h.y1 - h.y0; if (!on) { g.save(); g.setLineDash([13, 12]); g.lineDashOffset = -AT * 60; ln(g, [[h.x0, h.y0], [h.x0 + dx * Math.min(1, q * 2.4), h.y0 + dy * Math.min(1, q * 2.4)]], 2 + q * 3, RED, 1); g.restore(); } else { const c = h.red ? RED : INK; for (let i = 0; i < 3; i++) ln(g, [[h.x0, h.y0], [h.x0 + dx * .35, h.y0 + dy * .35], [h.x0 + dx * .7, h.y0 + dy * .7], [h.x1, h.y1]], h.w * (i ? .9 : 1.7), i === 2 && !h.red ? PAPER : c, i === 2 ? 2 : 6); } }
@@ -1209,7 +1236,7 @@ Art.ICONS = {
     remote(g) { g.rotate(.2); box(g, -12, -28, 24, 54, INK, 3.4); dot(g, 0, -19, 4.4, 4.4, RED); for (let i = 0; i < 6; i++) dot(g, -5 + (i % 2) * 10, -7 + ((i / 2) | 0) * 9, 2.8, 2.8, PAPER); },
     candy(g) { blob(g, oval(0, 0, 15, 14, 10), RED, 3.4); for (const s of [-1, 1]) poly(g, [[s * 14, 0], [s * 30, -12], [s * 27, 1], [s * 30, 13]], WHITE, 3); ln(g, [[-7, -8], [0, 0], [-4, 9]], 3, WHITE); }
 };
-Art.bedExit = (g, b) => { seed(61); shade(g, 58); const q = clamp(b.t, 0, 1); g.globalAlpha = q; for (const s of [-46, 46]) ln(g, [[s, -30], [s, 10]], 8); poly(g, [[-50, -14], [50, -14], [50, -34], [-50, -34]], INK, 3); poly(g, [[-50, -34], [50, -34], [42, -66], [-42, -66]], WHITE, 3.6); box(g, -20, -66, 40, 13, WHITE, 3); poly(g, [[-51, -30], [51, -30], [46, -50], [-46, -50]], RED, 3); ln(g, [[0, 44], [0, 26]], 5, RED); ln(g, [[-9, 35], [0, 24], [9, 35]], 5, RED); text(g, S.night > 1 ? '醒过来' : '去睡觉', 0, -80, 22, RED); g.globalAlpha = 1; };
+Art.bedExit = (g, b) => { seed(61); shade(g, 58); const q = clamp(b.t, 0, 1); g.globalAlpha = q; for (const s of [-46, 46]) ln(g, [[s, -30], [s, 10]], 8); poly(g, [[-50, -14], [50, -14], [50, -34], [-50, -34]], INK, 3); poly(g, [[-50, -34], [50, -34], [42, -66], [-42, -66]], WHITE, 3.6); box(g, -20, -66, 40, 13, WHITE, 3); poly(g, [[-51, -30], [51, -30], [46, -50], [-46, -50]], RED, 3); ln(g, [[0, 44], [0, 26]], 5, RED); ln(g, [[-9, 35], [0, 24], [9, 35]], 5, RED); text(g, S.night > 1 ? '醒过来' : '去睡觉', 0, -80, TOUCH.on ? 28 : 22, RED); g.globalAlpha = 1; };
 </script>
 <script>// sound.js
 'use strict';
@@ -1217,7 +1244,7 @@ Art.bedExit = (g, b) => { seed(61); shade(g, 58); const q = clamp(b.t, 0, 1); g.
 const Snd = (() => {
   let ac = null, muf, wet = 0, out, sfxG, musG, nbuf, next = 0, beat = 0, mute = false, vol = .9, off = 0, mul = 1, pit = 1;
   const MUS = .13;
-  function wake() { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } const c = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = mute ? 0 : vol; c.connect(out); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .002; c.release.value = .12; out.connect(ac.destination); sfxG = ac.createGain(); sfxG.gain.value = .85; sfxG.connect(c); musG = ac.createGain(); musG.gain.value = MUS; muf = ac.createBiquadFilter(); muf.type = 'lowpass'; muf.frequency.value = 18000; musG.connect(muf).connect(out); nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const q = nbuf.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; next = ac.currentTime + .1; }
+  function wake() { if (ac) { if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {}); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } const c = ac.createDynamicsCompressor(); out = ac.createGain(); out.gain.value = mute ? 0 : vol; c.connect(out); c.threshold.value = -14; c.ratio.value = 5; c.attack.value = .002; c.release.value = .12; out.connect(ac.destination); sfxG = ac.createGain(); sfxG.gain.value = .85; sfxG.connect(c); musG = ac.createGain(); musG.gain.value = MUS; muf = ac.createBiquadFilter(); muf.type = 'lowpass'; muf.frequency.value = 18000; musG.connect(muf).connect(out); nbuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const q = nbuf.getChannelData(0); for (let i = 0; i < q.length; i++) q[i] = Math.random() * 2 - 1; next = ac.currentTime + .1; }
   function tone(f0, f1, d, type = 'sine', v = .5, t = 0, to = sfxG) { if (!ac) return; const o = ac.createOscillator(), a = ac.createGain(), s = Math.max(ac.currentTime, t || 0) + off; o.type = type; o.frequency.setValueAtTime(f0, s); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), s + d); a.gain.setValueAtTime(.0001, s); a.gain.linearRampToValueAtTime(to === sfxG ? v * mul : v, s + .004); a.gain.exponentialRampToValueAtTime(.0008, s + d); o.connect(a).connect(to); o.start(s); o.stop(s + d + .02); }
   function noise(d, f, v = .5, type = 'lowpass', t = 0, to = sfxG) { if (!ac) return; const s = ac.createBufferSource(), q = ac.createBiquadFilter(), a = ac.createGain(), n = Math.max(ac.currentTime, t || 0) + off; s.buffer = nbuf; q.type = type; q.frequency.value = f; a.gain.setValueAtTime(to === sfxG ? v * mul : v, n); a.gain.exponentialRampToValueAtTime(.001, n + d); s.connect(q).connect(a).connect(to); s.start(n, Math.random() * .4, d + .05); }
   const later = (ms, f) => { const o = off; off = o + ms / 1000; f(); off = o; }, last = {};
@@ -1326,6 +1353,7 @@ function title() {
   const w1 = Math.sin(t * 1.1) * .012; seed(320); glyph(g, '失', 176, 182, 1.72, -.05 + w1); glyph(g, '眠', 366, 178, 1.72, .035 - w1, .74); fluffy(g, 418, 74 + Math.sin(t * 1.5) * 1.6, .86, { lie: 1, sleep: 1, tilt: .04, night: 1 }); zz(456, 44, t + .3);
   ['第', '七', '夜'].forEach((c, i) => at(g, 178 + i * 88, 316 + (i % 2 ? 6 : 0), () => { seed(324 + i); blob(g, oval(0, 0, 33, 32, 13), i === 1 ? RED : WHITE, 4, INK, 1); blob(g, oval(0, 0, 37, 36, 13), null, 2.4, i === 1 ? RED : PAPER, 1); text(g, c, 0, 15, 42, i === 1 ? WHITE : INK, 'center', 900); }, (i - 1) * .09 + Math.sin(t * 1.4 + i) * .03));
   // 菜单
+  if (TOUCH.on) return TOUCH.titlePage();
   MENU.list.forEach((m, i) => { const y = MENU.y + i * MENU.dy, on = cursor === i; seed(340 + i); if (on) { g.font = `700 36px ${KAI}`; const w = g.measureText(m).width; blob(g, [[MENU.x - 24, y - 11], [MENU.x - 6, y - 36], [MENU.x + w * .5, y - 38], [MENU.x + w + 10, y - 35], [MENU.x + w + 28, y - 10], [MENU.x + w + 8, y + 14], [MENU.x + w * .5, y + 16], [MENU.x - 6, y + 14]], WHITE, 4, RED, 1); fluffy(g, 70, y - 14, .72, { night: 1, run: t * 9 }); } text(g, m, MENU.x, y, on ? 36 : 29, on ? INK : '#d8d0c3', 'left'); });
   MENU.icon.forEach(([x, y], i) => { const on = cursor === MENU.list.length + i, off = i ? !shakeOn : Snd.label === '关', c = on ? INK : PAPER; seed(350 + i); blob(g, oval(x, y, 21, 20, 12), on ? WHITE : INK, 2.6, on ? RED : 'rgba(239,232,216,.55)', .7); if (i) { box(g, x - 6, y - 9, 12, 18, null, 2.6, c); for (const s of [-1, 1]) if (!off) ln(g, [[x + s * 11, y - 5], [x + s * 13, y], [x + s * 11, y + 5]], 2.4, RED); } else { poly(g, [[x - 11, y - 4], [x - 6, y - 4], [x, y - 10], [x, y + 10], [x - 6, y + 4], [x - 11, y + 4]], c, 1, c); const n = off ? 0 : Snd.label === '小' ? 1 : 2; for (let k = 0; k < n; k++) ln(g, [[x + 4 + k * 5, y - 4 - k * 3], [x + 6 + k * 5, y], [x + 4 + k * 5, y + 4 + k * 3]], 2.4, RED); } if (off) ln(g, [[x - 13, y + 12], [x + 13, y - 12]], 3.4, RED); if (on) text(g, i ? `画面震动：${off ? '关' : '开'}` : `声音：${Snd.label}`, 160, y + 7, 20, PAPER, 'left'); });
   if (help) helpPage(); if (book) bookPage(); if (recOpen) recPage(); if (picking) levelPage();
@@ -1422,6 +1450,7 @@ function itemCard() {
   const p = S.p; let n = S.near; if (!n) { let bd = 135; for (const it of S.rm.items) if (!it.taken) { const d = dist(it, p); if (d < bd) { bd = d; n = { kind: 'item', o: it, far: 1 }; } } } if (!n) return; const { kind, o } = n; let a, b, c, v;
   if (kind === 'item') { const d = ITEMS[o.id]; a = d.n; b = d.d; const own = k => p.items.includes(k) || p.act === k; const k = Object.keys(COMBOS).find(q => COMBOS[q].slice(0, 2).includes(o.id) && own(COMBOS[q][COMBOS[q][0] === o.id ? 1 : 0])); if (k) c = `和「${ITEMS[COMBOS[k][COMBOS[k][0] === o.id ? 1 : 0]].n}」是一对！`; const f = formOf(o.id); if (!c && f && !own(o.id)) { const m = formN(f); if (m) c = m + 1 >= FORMS[f].need ? (m < FORMS[f].need ? `拿了就变身：${FORMS[f].n}` : '') : `${FORMS[f].tag}一类　${m + 1}/${FORMS[f].need}`; } v = o.heart ? '用一颗心换' : o.price ? `买　${o.price} 颗纽扣` : d.act && p.act ? '换成这个' : '拿走'; }
   else if (kind === 'pick') { a = o.k === 'h2' ? '一颗心' : '闹钟炸弹'; v = `买　${o.price} 颗纽扣`; } else if (kind === 'bed') { a = '床'; b = S.night > 1 ? '在梦里躺下，就会醒过来' : S.deep ? '一人一半被子' : '躺下，这一夜就结束了'; v = S.night > 1 ? '醒过来' : '去睡觉'; } else if (kind === 'mach') { a = { egg: '老虎机', blood: '献血机', swap: '旧换新' }[o.k]; b = { egg: '三个一样，就归你', blood: '转到几，掉几颗纽扣', swap: '最后捡的那件，换成转到的' }[o.k]; v = { egg: '拉一下　两颗纽扣', blood: '抽半颗心', swap: '换一次' }[o.k]; } else if (kind === 'alarm') { a = '闹钟'; b = '响三遍，来三拨怪，东西归你一件'; v = '按响它'; } else if (S.night === 2) { a = '它的嘴张着'; b = '里面有东西在响'; v = '钻进去'; } else { a = '地板开了'; b = '下面还有一层，会更难'; v = '跳下去'; }
+  if (TOUCH.on) return TOUCH.card(a, b, c, n.far ? null : v);
   g.save(); seed(98); g.font = `700 23px ${KAI}`; let w = g.measureText(a).width; g.font = `700 19px ${KAI}`; w = Math.max(w, b ? g.measureText(b).width : 0, c ? g.measureText(c).width : 0, g.measureText(v).width + 74) / 2 + 22; const h = 34 + (b ? 27 : 0) + (c ? 28 : 0) + (n.far ? 6 : 42), up = kind === 'item' ? 116 : kind === 'mach' ? 192 : kind === 'alarm' ? 104 : kind === 'bed' ? 112 : kind === 'hole' ? 60 : 58, x = clamp(o.x - cam.x, w + 10, W - w - 10); let y = o.y - cam.y - up - h; if (y < 8) y = 8; g.translate(x, y);
   poly(g, [[-w, 0], [w, -3], [w + 3, h], [-w - 2, h + 2]], INK, 5, c ? RED : PAPER, 1); let yy = 27; text(g, a, 0, yy, 23, PAPER); if (b) { yy += 27; text(g, b, 0, yy, 19, '#ffb3b0'); } if (c) { yy += 28; poly(g, [[-w + 12, yy - 20], [w - 12, yy - 21], [w - 14, yy + 7], [-w + 14, yy + 6]], RED, 0); text(g, c, 0, yy, 19, WHITE); } if (!n.far) { yy += 34; g.font = `700 19px ${KAI}`; const vw = g.measureText(v).width; keycap(-vw / 2 - 8, yy - 4, '空格', .86); text(g, v, 26, yy + 1, 20, PAPER); } g.restore();
 }
@@ -1435,7 +1464,8 @@ function ending() {
   const t = G.winT, deep = S.deep, plain = { ...S.p, vx: 0, vy: 0, ax: .8, ay: .1, kick: 0, hold: 0, hide: 0, dead: 0, step: 0 }; g.fillStyle = INK; g.fillRect(0, 0, W, H); seed(400); poly(g, [[190, 60], [1090, 54], [1096, 660], [186, 664]], PAPER, 5, PAPER); g.save(); g.strokeStyle = 'rgba(60,70,110,.2)'; g.lineWidth = 1.5; for (let i = 0; i < 18; i++) { g.beginPath(); g.moveTo(200, 100 + i * 31); g.lineTo(1084, 100 + i * 31); g.stroke(); } g.restore();
   const n2 = S.night === 2, n3 = S.night === 3, all3 = n3 && S.notes.length >= 3; if (n3) knitEnd(t, plain); else if (S.belly) bellyEnd(t, plain); else if (n2) fishEnd(t, plain); else if (deep) { at(g, 334, 440, () => { seed(401); at(g, -30, 0, () => Art.hero(g, { ...plain, items: [], has: () => false, is: () => false, fly: false, dead: t > 6 ? 1 : 0 })); at(g, 34, 0, () => Art.night(g, { wind: 0, open: 0, dx: -.6, dy: 0, flash: 0, t, calm: t > 3, sleep: t > 8 })); }, 0, 1.75); if (t > 5.6) { g.globalAlpha = clamp((t - 5.6) * 1.2, 0, 1); seed(404); blob(g, [[214, 470], [226, 396], [300, 378], [380, 380], [446, 398], [458, 470], [336, 486]], WHITE, 5, INK, 1.4); for (let i = 0; i < 8; i++) dot(g, 252 + (i % 4) * 54 + (i > 3 ? 20 : 0), 412 + ((i / 4) | 0) * 34, 6, 6, RED); g.globalAlpha = 1; } if (t > 8) zz(400, 300, G.t, INK); fluffy(g, 330, 566, 1.1, { lie: 1, sleep: 1, cap: 1 }); }
   else { at(g, 330, 430, () => { seed(401); Art.hero(g, plain); if (t > 3) at(g, 26, -8, () => Art.fam(g, { k: 0 }), .1, .95); }, 0, 1.9); if (t > 1) { g.globalAlpha = clamp((t - 1) * .8, 0, .9); at(g, 330, 566, () => { blob(g, oval(0, 0, 92, 34, 17), INK, 3, INK, 6); for (const s of [-1, 1]) { blob(g, oval(s * 18, -4, 9, 8, 8), PAPER, 0); dot(g, s * 18, -6, 3.4, 4); } ln(g, [[-10, 9], [0, 13], [10, 9]], 2.6, PAPER); }); g.globalAlpha = 1; } }
-  (n3 ? all3 ? ENDING_KNIT2 : ENDING_KNIT : S.belly ? ENDING_BELLY : n2 ? ENDING_FISH : deep ? ENDING2 : ENDING).forEach((l, i) => { const a = clamp((t - .6 - i * 1.7) * 1.4, 0, 1); if (!a) return; g.globalAlpha = a; seed(402 + i); text(g, l, 500, 164 + i * 50, 27, i === 3 ? RED : INK, 'left'); g.globalAlpha = 1; });
+  (n3 ? all3 ? ENDING_KNIT2 : ENDING_KNIT : S.belly ? ENDING_BELLY : n2 ? ENDING_FISH : deep ? ENDING2 : ENDING).forEach((l, i) => { const a = clamp((t - .6 - i * 1.7) * 1.4, 0, 1); if (!a) return; g.globalAlpha = a; seed(402 + i); text(g, l, TOUCH.on ? 480 : 500, 164 + i * 50, TOUCH.on ? 28 : 27, i === 3 ? RED : INK, 'left'); g.globalAlpha = 1; });
+  if (TOUCH.on) return TOUCH.winPage(t, n2, n3, all3, deep);
   if (t > 11) { g.globalAlpha = clamp((t - 11) * 1.4, 0, 1); seed(410); text(g, n3 ? all3 ? '第三夜 真的睡着了' : '第三夜 完' : S.belly ? '第二夜 真的睡着了' : n2 ? '第二夜 完' : deep ? '第一夜 真的睡着了' : '第一夜 完', 780, 506, 44, RED, 'center', 900); text(g, `${LV().n}　用时 ${mmss(S.t)}　数了 ${S.sheep} 只羊　擦掉 ${S.kills} 个`, 780, 550, 23); S.p.items.slice(0, 10).forEach((k, i, a2) => at(g, 780 + (i - (a2.length - 1) / 2) * 46, 594, () => Art.icon(g, k), 0, .6)); text(g, n3 ? `${all3 ? '' : `红毛线 ${S.notes.length}/3　　`}回车：新游戏　　Esc：回标题` : n2 ? `${!S.belly && S.notes.length < 3 ? `鱼食 ${S.notes.length}/3　　` : ''}回车：接着睡，去第三夜　　Esc：回标题` : `${!deep && S.notes.length < 3 ? `日记 ${S.notes.length}/3　　` : ''}回车：接着睡，去第二夜　　Esc：回标题`, 780, 646, 21, n3 ? INK : RED); g.globalAlpha = 1; }
 }
 
@@ -1625,8 +1655,8 @@ Art.room = (g, rm) => {
     for (let i = 0; i < 5; i++) { const t = (AT * .22 + i * .2 + s()) % 1, x = R.x0 + 60 + ((i * 397 + rm.seed * 13) % (R.x1 - R.x0 - 120)), y = R.y0 + 50 + ((i * 251 + rm.seed * 7) % (R.y1 - R.y0 - 100)); g.globalAlpha = (1 - t) * .7; blob(g, oval(x, y, 10 + t * 46, 6 + t * 26, 13), null, 2.4, WHITE, 1.4); g.globalAlpha = 1; }
     const n = 9 + ((GW * GH / 40) | 0); for (let i = 0; i < n; i++) { const t = (AT * .06 + i * .377) % 1, side = i % 4, r = 5 + i % 5 * 3, x = side < 2 ? (side ? R.x1 + 52 + i % 3 * 18 : R.x0 - 52 - i % 3 * 18) + Math.sin(AT + i) * 8 : R.x0 + (i * 211) % (R.x1 - R.x0), y = side < 2 ? lerp(R.y1 + 90, R.y0 - 100, t) : R.y0 - 34 - t * 70; g.globalAlpha = Math.sin(t * Math.PI) * .8; blob(g, oval(x, y, r, r, 9), null, 2.4, '#f7c9c6', .8); dot(g, x - r * .35, y - r * .35, r * .2, r * .2, WHITE); g.globalAlpha = 1; }
   } else { const m = Math.max(2, Math.round((R.x1 - R.x0) / 460)), kinds = shuffle(['board', 'sched', 'clock2', 'win', 'photo', 'broom'], s); for (let i = 0; i < m; i++) { const x = lerp(R.x0, R.x1, (i + .5) / m) + (GW === 13 ? (i ? 60 : -60) : (i - (m - 1) / 2 < 0 ? -24 : 24)); if (Math.abs(x - CX) > 110) at(g, x, R.y0 - 88, () => Art.decor2(g, kinds[i % 6], s), (s() - .5) * .06); } }
-  if (rm.type === 'start') { const c = rm.dream ? RED : INK; g.globalAlpha = .75; text(g, rm.dream ? '这里是梦' : '第二夜：放学以后', CX, R.y0 + 64, 30, RED); g.globalAlpha = .6; text(g, rm.dream ? '再往里走，房间会变大，镜头会跟着你' : '灯都关了。有一扇门，眼睛是闭着的', CX, R.y0 + 98, 21, c === RED ? INK : c); if (!rm.dream) text(g, '过了那扇门，就睡着了', CX, R.y1 - 30, 20); g.globalAlpha = 1; }
-  else { g.globalAlpha = rm.dream ? .55 : .42; const x = R.x0 + 190 + s() * (R.x1 - R.x0 - 380), y = s() < .5 ? R.y0 + 58 : R.y1 - 30; at(g, x, y, () => text(g, rm.line, 0, 0, 23, rm.dream ? WINE : INK), (s() - .5) * .14); g.globalAlpha = 1; }
+  if (rm.type === 'start') { const c = rm.dream ? RED : INK; g.globalAlpha = .75; text(g, rm.dream ? '这里是梦' : '第二夜：放学以后', CX, R.y0 + 64, 30, RED); g.globalAlpha = .6; text(g, rm.dream ? '再往里走，房间会变大，镜头会跟着你' : '灯都关了。有一扇门，眼睛是闭着的', CX, R.y0 + (TOUCH.on ? 106 : 98), TOUCH.on ? 28 : 21, c === RED ? INK : c); if (!rm.dream && !(TOUCH.on && S.banner)) text(g, '过了那扇门，就睡着了', CX, R.y1 - 30, TOUCH.on ? 28 : 20); g.globalAlpha = 1; }
+  else { g.globalAlpha = rm.dream ? .55 : .42; const x = R.x0 + 190 + s() * (R.x1 - R.x0 - 380), y = s() < .5 ? R.y0 + 58 : R.y1 - 30; at(g, x, y, () => text(g, rm.line, 0, 0, TOUCH.on ? 28 : 23, rm.dream ? WINE : INK), (s() - .5) * .14); g.globalAlpha = 1; }
 };
 Art.decor2 = (g, k, s) => {
   if (k === 'board') { box(g, -92, -46, 184, 88, PAPER, 4, PAPER); box(g, -84, -39, 168, 74, '#26312d', 3); text(g, '值日：', -38, -8, 23, PAPER); scrib(g, 28, -15, 24, 9, 13, 4, PAPER); ln(g, [[-66, 12], [58, 8]], 2, 'rgba(239,232,216,.5)'); text(g, '别忘了喂鱼', 6, 27, 16, '#f6b3ae'); return; }
@@ -1688,7 +1718,7 @@ const hz1 = Art.hz; Art.hz = (g, h) => {
 };
 Art.pull = (g, q) => { seed(700); for (let i = 0; i < 16; i++) { const t = 1 - (AT * .9 + i * .137) % 1, a = i * 2.4, d = 60 + t * 360; g.globalAlpha = (1 - t) * .8; ln(g, [[q.x + Math.cos(a) * d, q.y + Math.sin(a) * d * .8], [q.x + Math.cos(a + .1) * (d + 34), q.y + Math.sin(a + .1) * (d + 34) * .8]], 3.4, i % 3 ? WHITE : RED); } g.globalAlpha = 1; };
 function plates() { // 大房间铺满屏幕时，给界面垫一层墨
-  if (GW * GH <= 91) return; const p = S.p, n = Math.min(16, p.items.length), q = (x0, y0, x1, y1, i) => { seed(760 + i); blob(g, [[x0, y0 + 8], [x0 + 14, y0], [x1 - 14, y0], [x1, y0 + 8], [x1, y1 - 8], [x1 - 14, y1], [x0 + 14, y1], [x0, y1 - 8]], 'rgba(22,19,26,.8)', 0, INK, 2); }; q(10, 8, 44 + Math.max(4, p.max / 2) * 42, 120, 0); q(W - 206, 8, W - 10, 140, 1); if (n) q(W - 104, 148, W - 8, 158 + Math.ceil(n / 2) * 44, 2); q(12, 658, 236, 712, 3); if (S.en.some(e => e.big)) q(262, 676, 918, 714, 4); else q(W - 178, 660, W - 12, 710, 4);
+  if (GW * GH <= 91) return; const p = S.p, n = Math.min(16, p.items.length), q = (x0, y0, x1, y1, i) => { seed(760 + i); blob(g, [[x0, y0 + 8], [x0 + 14, y0], [x1 - 14, y0], [x1, y0 + 8], [x1, y1 - 8], [x1 - 14, y1], [x0 + 14, y1], [x0, y1 - 8]], 'rgba(22,19,26,.8)', 0, INK, 2); }; q(10, 8, 44 + Math.max(4, p.max / 2) * 42, 120, 0); q(W - 206, 8, W - 10, 140, 1); if (n) q(W - 104, 148, W - 8, 158 + Math.ceil(n / 2) * 44, 2); if (TOUCH.on) return; q(12, 658, 236, 712, 3); if (S.en.some(e => e.big)) q(262, 676, 918, 714, 4); else q(W - 178, 660, W - 12, 710, 4);
 }
 /* ---------- 屏幕外的怪：边上露一双眼睛 ---------- */
 function offscreen() {
@@ -1825,7 +1855,7 @@ Art.room = (g, rm) => {
   if (t === 'curse') { g.globalAlpha = .7; for (let i = 0; i < 5; i++) { const X = x0 + 90 + i * (w - 180) / 4; ln(g, [[X - 40, CY - 130 + (i % 2) * 210], [X, CY - 100 + (i % 2) * 210], [X + 46, CY - 134 + (i % 2) * 210]], 9, RED, 6); } g.globalAlpha = 1; }
   if (t === 'arcade') { for (let i = 0; i < 26; i++) { const X = x0 + 40 + i * (w - 80) / 25; blob(g, oval(X, y0 + 10 + Math.sin(i * .8) * 7, 7, 7, 8), (i + Math.floor(AT * 3)) % 2 ? RED : GOLDY, 2.4); } g.globalAlpha = .5; for (let i = 0; i < 8; i++) star(x0 + 80 + i * (w - 160) / 7, y0 + h - 50 - (i % 2) * 40, 15, i % 2 ? RED : WHITE); g.globalAlpha = 1; }
   if (t === 'trial') { g.globalAlpha = .55; blob(g, oval(CX, CY + 40, 300, 160, 28), null, 7, INK, 3); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; ln(g, [[CX + Math.cos(a) * 262, CY + 40 + Math.sin(a) * 138], [CX + Math.cos(a) * 286, CY + 40 + Math.sin(a) * 151]], i % 3 ? 5 : 11, i % 3 ? INK : RED); } const a = AT * .8; ln(g, [[CX, CY + 40], [CX + Math.cos(a) * 236, CY + 40 + Math.sin(a) * 124]], 5, RED); ln(g, [[CX, CY + 40], [CX - 96, CY - 28]], 10, INK); g.globalAlpha = 1; }
-  g.globalAlpha = .6; text(g, rm.line, CX, y0 + h - (t === 'angel' ? 66 : 20), 22, c); g.globalAlpha = 1;
+  g.globalAlpha = .6; text(g, rm.line, CX, y0 + h - (t === 'angel' ? 66 : 20), TOUCH.on ? 28 : 22, c); g.globalAlpha = 1;
 };
 const ob2 = Art.ob;
 Art.ob = (g, k) => {
@@ -2000,8 +2030,8 @@ Art.room = (g, rm) => {
     const n = Math.round(wd / 150), y = R.y0 - 118; ln(g, [[R.x0 - 60, y], [CX, y - 3], [R.x1 + 60, y]], 8, WOODY, 1); for (let i = 0; i < n; i++) { const x = lerp(R.x0, R.x1, (i + .5) / n); if (Math.abs(x - CX) < 96) continue; const k = Math.floor(s() * 4), c = [RED, WHITE, '#8d2b3f', '#6d6070'][Math.floor(s() * 4)]; at(g, x, y, () => hung(g, k, c), Math.sin(AT * .9 + i * 1.3) * .06, .92); }
     for (let i = 0; i < 6; i++) { const t = (AT * .05 + i * .19) % 1, x = R.x0 + (i * 307 + rm.seed) % wd, y1 = lerp(R.y0, R.y1, t); g.globalAlpha = Math.sin(t * Math.PI) * .5; scrib(g, x + Math.sin(AT + i) * 20, y1, 8, 6, 9, 2, i % 2 ? RED : '#b89a86'); g.globalAlpha = 1; }
   } else { const m = Math.max(2, Math.round(wd / 460)), kinds = shuffle(['rain', 'gran', 'clock', 'cross', 'shelf', 'rain'], s); for (let i = 0; i < m; i++) { const x = lerp(R.x0, R.x1, (i + .5) / m) + (GW === 13 ? (i ? 60 : -60) : (i - (m - 1) / 2 < 0 ? -24 : 24)); if (Math.abs(x - CX) > 110) at(g, x, R.y0 - 88, () => Art.decor3(g, kinds[i % 6], s), (s() - .5) * .05); } }
-  if (rm.type === 'start') { g.globalAlpha = .85; text(g, rm.dream ? '衣柜里面' : '第三夜：外婆的衣柜', CX, R.y0 + 64, 30, RED); g.globalAlpha = .7; text(g, rm.dream ? '地上的线头，别踩' : '雨下了一整天。有个衣柜，门没有关好', CX, R.y0 + 98, 21); g.globalAlpha = 1; }
-  else { g.globalAlpha = .5; const x = R.x0 + 190 + s() * (wd - 380), y = s() < .5 ? R.y0 + 58 : R.y1 - 30; at(g, x, y, () => text(g, rm.line, 0, 0, 23, rm.dream ? WINE : INK), (s() - .5) * .14); g.globalAlpha = 1; }
+  if (rm.type === 'start') { g.globalAlpha = .85; text(g, rm.dream ? '衣柜里面' : '第三夜：外婆的衣柜', CX, R.y0 + 64, 30, RED); g.globalAlpha = .7; text(g, rm.dream ? '地上的线头，别踩' : '雨下了一整天。有个衣柜，门没有关好', CX, R.y0 + (TOUCH.on ? 106 : 98), TOUCH.on ? 28 : 21); g.globalAlpha = 1; }
+  else { g.globalAlpha = .5; const x = R.x0 + 190 + s() * (wd - 380), y = s() < .5 ? R.y0 + 58 : R.y1 - 30; at(g, x, y, () => text(g, rm.line, 0, 0, TOUCH.on ? 28 : 23, rm.dream ? WINE : INK), (s() - .5) * .14); g.globalAlpha = 1; }
 };
 function hung(g, k, c) { ln(g, [[0, 0], [5, -8], [-3, -12]], 3, PAPER, .5); ln(g, [[0, 0], [0, 9]], 3, PAPER, .5); if (k === 0) { blob(g, [[-22, 14], [0, 7], [22, 14], [42, 50], [30, 58], [22, 42], [24, 86], [-24, 86], [-22, 42], [-30, 58], [-42, 50]], c, 3, INK, 1); ln(g, [[-22, 74], [22, 74]], 3, c === RED ? WHITE : RED, 1); return; } if (k === 1) { poly(g, [[-16, 9], [16, 9], [32, 88], [-32, 88]], c, 3); for (let i = -1; i < 2; i++) ln(g, [[i * 6, 24], [i * 15, 84]], 2, 'rgba(22,19,26,.5)'); return; } if (k === 2) { blob(g, [[-24, 13], [0, 6], [24, 13], [32, 92], [4, 95], [0, 40], [-4, 95], [-32, 92]], c, 3, INK, 1); for (let i = 0; i < 3; i++) dot(g, 5, 36 + i * 17, 3, 3); return; } poly(g, [[-20, 8], [20, 8], [21, 90], [4, 90], [0, 34], [-4, 90], [-21, 90]], c, 3); }
 Art.decor3 = (g, k, s) => {
@@ -2110,7 +2140,7 @@ function reelBox(g, x, y, w, h, i, q, strip, idle) { // 一个会滚的小窗
   else { const r = s ? s.res[i] : q.show ? q.show.res[i] : idle, d = s ? clamp((s.t - s.stop[i]) * 6, 0, 1) : 1, b = Math.sin(d * Math.PI) * 9; if (r) at(g, x, y + b, () => reelPic(g, r, w / 44)); } g.restore(); g.fillStyle = 'rgba(22,19,26,.12)'; g.fillRect(x - w / 2 + 2, y - h / 2 + 2, w - 4, 6);
 }
 Art.mach = (g, q) => {
-  g.globalAlpha = .8; text(g, { egg: '一次两颗纽扣', blood: '半颗心转一次', swap: '拿最新那件去换' }[q.k], 0, 40, 20, RED); g.globalAlpha = 1;
+  g.globalAlpha = .8; text(g, { egg: '一次两颗纽扣', blood: '半颗心转一次', swap: '拿最新那件去换' }[q.k], 0, TOUCH.on ? 48 : 40, TOUCH.on ? 28 : 20, RED); g.globalAlpha = 1;
   seed(64 + q.k.length); shade(g, 56); const s = q.spin, dead = q.n <= 0 && !s, fz = dead && q.fuse !== undefined ? 1 - q.fuse / 1.9 : 0, sh = s ? 1.6 : fz * 7, win = q.show && q.show.win && q.show.t < 1.5; g.translate(J(sh), J(sh * .5)); if (fz) g.scale(1 + Math.sin(fz * fz * 60) * .05 * fz + fz * .07, 1 + Math.cos(fz * fz * 60) * .05 * fz + fz * .05);
   if (win) for (let i = 0; i < 18; i++) { const a = i / 18 * TAU + AT; ln(g, [[Math.cos(a) * 88, -70 + Math.sin(a) * 88], [Math.cos(a) * 112, -70 + Math.sin(a) * 112]], 6, i % 2 ? RED : GOLDY); }
   const c = dead ? '#8a8078' : RED, bulbs = (x0, x1, y) => { for (let i = 0; i < 6; i++) { const on = !dead && (s ? Math.floor(AT * 14) % 6 === i : win ? fr() % 2 : (i + fr()) % 3 === 0); dot(g, lerp(x0, x1, i / 5), y, 5, 5, INK); dot(g, lerp(x0, x1, i / 5), y, 3.6, 3.6, on ? GOLDY : dead ? '#5d5560' : '#ffe5df'); } };
@@ -2197,17 +2227,22 @@ Art.lamb = (g, k, w, o, L) => {
 'use strict';
 // 画面、界面、按键、主循环
 const cv = document.getElementById('c'), g = cv.getContext('2d');
+/* 双击版没有触屏外壳。网页版在首帧前装入输入和绘制回调。 */
+const TOUCH = { on: false, resumeMode: 'play', reset() {}, sync() {} };
 const snap = document.createElement('canvas'), sg = snap.getContext('2d'); let slide = null, shakeOn = true, cursor = 0;
 // 难度：picking 正在选难度，best 每档最快，wins 每档睡着过哪几夜
 let picking = 0, lvSel = 0, best = {}, wins = [{}, {}, {}];
 try { const q = JSON.parse(localStorage.getItem('shimian-lv') || 'null'), old = JSON.parse(localStorage.getItem('shimian-best') || 'null'); if (q) { lvSel = LEVELS[q.last] ? q.last : 0; best = q.best || {}; wins = wins.map((w, i) => (q.wins || [])[i] || w); } else if (old) { best = { 1: old }; wins[1][1] = 1; lvSel = 1; } } catch (e) { /* 读不到就从空的开始 */ }
 const saveLv = () => { try { localStorage.setItem('shimian-lv', JSON.stringify({ last: lvSel, best, wins })); } catch (e) { /* 存不了就算了 */ } };
 HOOK.sfx = (n, v, k) => Snd.play(n, v, k);
-HOOK.room = from => { if (!from) { slide = null; return; } snap.width = cv.width; snap.height = cv.height; sg.drawImage(cv, 0, 0); slide = { d: from, t: 0 }; };
+HOOK.room = from => { if (TOUCH.on) TOUCH.reset(); if (!from) { slide = null; return; } snap.width = cv.width; snap.height = cv.height; sg.drawImage(cv, 0, 0); slide = { d: from, t: 0 }; };
 
 /* ---------- 房间画面 ---------- */
-function drawRoom() {
+const darkBed = () => S && S.night === 1 && !S.deep && S.dark > 0 && S.en.find(e => e.k === 'bed' && e.phase === 3 && !e.dead);
+let blackMargins = false;
+function drawRoom(bed = darkBed()) {
   const rm = S.rm, p = S.p; g.save(); const q = shakeOn ? G.shake * .7 : 0; g.translate(rnd(-1, 1) * q + (shakeOn ? clamp(G.kx, -16, 16) : 0), rnd(-1, 1) * q + (shakeOn ? clamp(G.ky, -16, 16) : 0)); if (shakeOn && G.punch > .01) { const z = 1 + G.punch * .045; g.translate(CX, CY); g.scale(z, z); g.translate(-CX, -CY); }
+  const lightRadius = bed && bedLight(p.x - cam.x, p.y - 26 - cam.y);
   g.fillStyle = rm.dream ? DEEP : INK; g.fillRect(-60, -60, W + 120, H + 120); g.translate(-cam.x, -cam.y); Art.room(g, rm);
   for (const d in rm.doors) { const o = rm.doors[d], D = DOOR[d]; let kind = o.hidden ? 'crack' : (o.to.type === 'fight' || o.to.type === 'start') ? (['gift', 'shop', 'secret', 'inner', 'mini', 'boss', ...Object.keys(ROOMNAME)].includes(rm.type) ? rm.type : 'fight') : o.to.type; if (kind === 'inner') kind = 'secret'; if (o.dream) kind = 'dream'; g.save(); g.translate(D.x, D.y); g.rotate({ u: 0, r: Math.PI / 2, d: Math.PI, l: -Math.PI / 2 }[d]); Art.door(g, d, o.hidden ? 0 : S.open, kind, o.hidden && dist(p, D) < 110); g.restore(); if (kind !== 'crack' && kind === o.to.type && kind !== 'fight') { const v = DIR[d]; g.save(); g.translate(D.x + v[0] * 86, D.y + v[1] * 86 + (d === 'u' ? 6 : 0)); seed(5); if (kind !== 'secret') Art.sign(g, kind); g.restore(); } }
   for (const s of rm.splats) { g.save(); g.translate(s.x, s.y); Art.splat(g, s); g.restore(); } for (const z of rm.zones) { g.save(); g.translate(z.x, z.y); Art.zone(g, z); g.restore(); }
@@ -2220,29 +2255,63 @@ function drawRoom() {
   for (const s of S.shots) add(s.y + 6, s.x, () => { seed(s.id % 99); shade(g, s.r * .8); g.translate(0, -s.z); Art.shot(g, s); }, s.y); for (const s of S.es) add(s.y + 6, s.x, () => { seed(s.id % 99); shade(g, 9); g.translate(0, -22); Art.eshot(g, s); }, s.y); for (const h of S.hz) if (h.k === 'hand') add(h.y + 14, 0, () => Art.hz(g, h), 0);
   if (S.pull) Art.pull(g, S.pull); if (S.flow) Art.flow(g); L.sort((a, b) => a[0] - b[0]); const wide = GW * GH > 91; for (const [, x, f, y] of L) { if (wide && (Math.abs(x - cam.x - CX) > 860 || Math.abs(y - cam.y - H / 2) > 560)) continue; g.save(); g.translate(x, y); f(); g.restore(); }
   for (const k of S.parts) { g.save(); g.translate(k.x, k.y - k.z); g.globalAlpha = Math.min(1, (1 - k.t / k.life) * 2.2); Art.part(g, k); g.restore(); }
-  if (S.dark > 0) darkness();
+  if (!bed && S.dark > 0) darkness();
   for (const f of S.fxs) { g.save(); g.translate(f.x, f.y); Art.fx(g, f); g.restore(); }
-  g.translate(cam.x, cam.y); const v = g.createRadialGradient(CX, CY, 330, CX, CY, 780); v.addColorStop(0, 'rgba(22,19,26,0)'); v.addColorStop(1, `rgba(${rm.dream ? '70,14,32' : '22,19,26'},${S.slow > 0 ? .85 : .5})`); g.fillStyle = v; g.fillRect(-20, -20, W + 40, H + 40); g.restore();
+  g.translate(cam.x, cam.y); const v = g.createRadialGradient(CX, CY, 330, CX, CY, 780); v.addColorStop(0, 'rgba(22,19,26,0)'); v.addColorStop(1, `rgba(${rm.dream ? '70,14,32' : '22,19,26'},${S.slow > 0 ? .85 : .5})`); g.fillStyle = v; g.fillRect(-20, -20, W + 40, H + 40);
+  if (bed) bedWarning(bed, lightRadius);
+  g.restore();
 }
-function darkness() { // 关灯：只剩身边一圈光，弹和预警另外描出来
+/* 底色覆盖实际像素。光圈跟随房间的震动和缩放，裁切一直保留到特效、提示和暗角画完。 */
+function bedLight(x, y) {
+  g.save(); g.resetTransform(); g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height); g.restore();
+  const t = S.dark, full = Math.hypot(Math.max(x, W - x), Math.max(y, H - y) / .86) + 60;
+  const r = lerp(full, 225, t * t * (3 - 2 * t));
+  seed(12); g.beginPath();
+  for (let i = 0; i < 112; i++) {
+    const a = i * TAU / 112, d = r + J(6), u = x + Math.cos(a) * d, v = y + Math.sin(a) * d * .86;
+    if (i) g.lineTo(u, v); else g.moveTo(u, v);
+  }
+  g.closePath(); g.clip(); return r;
+}
+function bedWarning(e, r) {
+  const p = S.p, dx = e.x - p.x, dy = e.y - p.y, d = Math.hypot(dx, dy);
+  let eta = Infinity;
+  /* 躲猫猫超时会直接冲出，只在最后一刻提示。 */
+  if (e.st === 'wdash' || (e.st === 'lurk' && e.cd <= .45) || (e.st === 'dash' && dx * e.lx + dy * e.ly < 0))
+    eta = (e.st === 'dash' ? 0 : e.cd) + Math.max(0, d - e.r * .8 - 11) / 610;
+  /* 一次会向两边伸手，只取朝玩家伸来、还没收回的那只。 */
+  for (const h of S.hz) if (h.k === 'arm' && h.e === e && !h.back) {
+    const ux = Math.cos(h.a), uy = Math.sin(h.a), along = (p.x - h.x0) * ux + (p.y - h.y0) * uy;
+    if (along > 0 && segD(p, { x0: h.x0, y0: h.y0, x1: h.x0 + h.max * ux, y1: h.y0 + h.max * uy }) < r)
+      eta = Math.min(eta, Math.max(0, h.wait) + Math.max(0, along - h.l - 26) / 980);
+  }
+  if (!Number.isFinite(eta) || !d) return;
+  const k = (r - 17) / Math.hypot(dx, dy / .86), w = 3 + 7 * Math.exp(-1.55 * eta);
+  seed(73); at(g, p.x - cam.x + dx * k, p.y - 26 - cam.y + dy * k, () => {
+    poly(g, [[-26, 1], [-9, -w * .55], [3, -w * .45], [1, w * .5], [-15, w * .38]], RED, 0, RED, .55);
+    ln(g, [[-14, -6], [-2, -12]], w * .62, RED, 1);
+    ln(g, [[-11, 6], [-3, 11]], w * .56, RED, 1);
+  }, Math.atan2(dy, dx));
+}
+function darkness() {
   const p = S.p; seed(12); const r = lerp(760, 225, S.dark); g.save(); g.beginPath(); g.rect(cam.x - 60, cam.y - 60, W + 120, H + 120); const pts = oval(p.x, p.y - 26, r, r * .86, 26).map(q => [q[0] + J(9), q[1] + J(9)]); g.moveTo(...pts[0]); for (const q of pts.slice(1)) g.lineTo(...q); g.closePath(); g.globalAlpha = .93; g.fillStyle = INK; g.fill('evenodd'); g.globalAlpha = 1; for (let i = 0; i < 2; i++) blob(g, oval(p.x, p.y - 26, r + i * 13, (r + i * 13) * .86, 26), null, 5 - i * 2, INK, 9); g.restore();
   for (const s of S.es) { g.save(); g.translate(s.x, s.y - 22); Art.eshot(g, s); g.restore(); } for (const h of S.hz) { g.save(); if (h.k === 'hand' && h.t < h.delay) { seed(h.id % 999); g.translate(h.x, h.y); blob(g, oval(0, 0, h.r, h.r * .64, 14), null, 3.4, RED, 2); } else if (['arm', 'eyes', 'blast', 'thread', 'stab', 'knit', 'thud'].includes(h.k)) Art.hz(g, h); g.restore(); }
   for (const e of S.en) if (e.k !== 'bed' && !e.under && e.spawn <= 0 && dist(e, p) > r * .8) { seed(e.id); const z = e.k === 'gold' ? 2.6 : e.k === 'twin' ? 1.5 : e.k === 'granny' ? 2 : 1, y = e.y - (e.k === 'granny' ? 114 : e.k === 'twin' || e.k === 'gold' ? 78 : 40); for (const q of [-1, 1]) { blob(g, oval(e.x + q * 9 * z, y, 6 * z, 7 * z, 8), PAPER, 0); dot(g, e.x + q * 9 * z + e.dx * 2, y + e.dy * 2, 2.6 * z, 3 * z, RED); } }
   for (const e of S.en) if (e.k === 'bed' && e.st !== 'lurk' && dist(e, p) > r * .7) { seed(e.id); g.save(); g.translate(e.x, e.y - (e.under ? 0 : 48)); for (const [x, y, z] of e.under ? [[-20, 0, 7], [18, -3, 9]] : [[-36, -34, 15], [34, -36, 18], [-4, -50, 11], [-60, -10, 8], [62, -9, 9]]) { blob(g, oval(x, y, z, z, 9), PAPER, 0); dot(g, x + e.dx * z * .4, y + e.dy * z * .35, z * .45, z * .5, RED); } if (e.wind > 0) blob(g, oval(0, 28, 40, 12, 12), RED, 3, PAPER); g.restore(); }
 }
 /* ---------- 界面 ---------- */
-function hud() {
-  const p = S.p; plates(); seed(80); for (let i = 0; i < p.max / 2; i++) { g.save(); g.translate(46 + i * 42, 42); Art.heart(g, clamp(p.hp - i * 2, 0, 2) / 2, p.hp <= 2 ? 1 + Math.max(0, Math.sin(G.t * 9)) * .12 : 1); g.restore(); }
+function hud(bed) {
+  const p = S.p, heartScale = TOUCH.on ? Math.min(1, 12 / p.max) : 1; plates(); seed(80); for (let i = 0; i < p.max / 2; i++) { g.save(); g.translate(46 + i * 42 * heartScale, 42); Art.heart(g, clamp(p.hp - i * 2, 0, 2) / 2, (p.hp <= 2 ? 1 + Math.max(0, Math.sin(G.t * 9)) * .12 : 1) * heartScale); g.restore(); }
   at(g, 46, 92, () => Art.coin(g, .95)); text(g, p.coins, 68, 101, 27, PAPER, 'left'); at(g, 130, 92, () => Art.bomb(g, 0, .74)); text(g, p.bombs, 152, 101, 27, PAPER, 'left');
-  if (p.act) { const m = ITEMS[p.act].act, full = p.charge >= m; box(g, 30, 122, 66, 66, full ? '#4a1720' : '#2c2632', 3.4, full ? RED : PAPER); at(g, 63, 156, () => Art.icon(g, p.act), 0, .82); for (let i = 0; i < m; i++) { const h = 62 / m; box(g, 104, 186 - (i + 1) * h, 11, h - 3, i < p.charge ? RED : INK, 2, PAPER); } if (full && !S.near) text(g, '空格', 63, 211, 19, PAPER); }
+  if (p.act) { const m = ITEMS[p.act].act, full = p.charge >= m; box(g, 30, 122, 66, 66, full ? '#4a1720' : '#2c2632', 3.4, full ? RED : PAPER); at(g, 63, 156, () => Art.icon(g, p.act), 0, .82); for (let i = 0; i < m; i++) { const h = 62 / m; box(g, 104, 186 - (i + 1) * h, 11, h - 3, i < p.charge ? RED : INK, 2, PAPER); } if (full && !S.near) text(g, TOUCH.on ? '拿' : '空格', 63, TOUCH.on ? 215 : 211, TOUCH.on ? 28 : 19, PAPER); }
   if (S.notes.length && !S.deep && !S.belly) for (let i = 0; i < 3; i++) at(g, 214 + i * 30, 92, () => { g.globalAlpha = i < S.notes.length ? 1 : .3; if (S.night > 1) { g.scale(.72, .72); if (S.night === 3) ballOf(g, 17, i < S.notes.length ? RED : INK, .4); else feedBag(g); g.globalAlpha = 1; return; } poly(g, [[-9, -12], [9, -12], [10, 11], [3, 8], [-3, 12], [-10, 9]], i < S.notes.length ? '#fff' : null, 2.4, i < S.notes.length ? RED : PAPER); if (i < S.notes.length) for (const y of [-6, 0]) ln(g, [[-5, y], [5, y]], 1.8, INK); g.globalAlpha = 1; });
   // 小地图
   const F = S.floor.rooms.filter(r => r.known && !!r.dream === !!S.rm.dream), c = S.rm, ox = W - 108, oy = 74; g.save(); g.beginPath(); g.rect(ox - 92, oy - 58, 184, 116); g.clip(); for (const r of F) { const x = ox + (r.x - c.x) * 34, y = oy + (r.y - c.y) * 26; seed(r.id + 90); box(g, x - 14, y - 10, 28, 20, r === c ? RED : r.visited ? PAPER : '#3a333f', 2.4, PAPER); const m = r === c ? PAPER : r.visited ? INK : PAPER; if (r.type === 'boss') { dot(g, x - 5, y, 3, 3, r === c ? PAPER : RED); dot(g, x + 5, y, 3, 3, r === c ? PAPER : RED); } if (r.type === 'gift') { box(g, x - 5, y - 3, 10, 8, null, 2, m); ln(g, [[x - 4, y - 7], [x, y - 3], [x + 4, y - 7]], 2, m); } if (r.type === 'shop') blob(g, oval(x, y, 5, 5, 7), null, 2.4, m); if (r.type === 'mini') { ln(g, [[x - 5, y - 4], [x + 5, y + 4]], 2.6, r === c ? PAPER : RED); ln(g, [[x + 5, y - 4], [x - 5, y + 4]], 2.6, r === c ? PAPER : RED); } if (r.type === 'secret' || r.type === 'inner') text(g, '?', x, y + 6, 18, m); if (MARK[r.type]) text(g, MARK[r.type], x, y + 6, 16, r === c ? PAPER : r.visited ? RED : '#ff8a8a'); } g.restore();
   p.items.slice(-16).forEach((k, i) => at(g, W - 34 - (i % 2) * 42, 178 + ((i / 2) | 0) * 44, () => Art.icon(g, k), 0, .55));
-  seed(82); at(g, 46, 684, () => Art.sheep(g, 1.3, 0, { night: 1 })); text(g, `第 ${S.sheep} 只羊`, 74, 693, 24, PAPER, 'left');
-  const b = S.en.find(e => e.big); if (b && G.mode === 'play') { text(g, FOES[b.k].name, 412, 704, 22, PAPER, 'right'); box(g, 430, 690, 470, 15, INK, 3, PAPER); if (b.hp > 0) box(g, 434, 693, 462 * clamp(b.hp / b.max, 0, 1), 9, RED, 0); } else text(g, S.belly ? '嘀嗒 嘀嗒' : S.rm.dream ? '梦里没有钟' : S.deep ? '没有钟' : `三点四十${'七八九'[S.night - 1]}分`, W - 34, 693, 22, PAPER, 'right');
-  if (S.banner && S.banner.form) formBanner(); else if (S.banner && S.banner.combo) comboBanner(); else if (S.banner) { const L = S.banner.life || 2.8, t = S.banner.t, a = clamp(Math.min(t * 6, (L - t) * 4), 0, 1); g.save(); g.globalAlpha = a; g.translate(CX, 558 + (1 - a) * 14); ribbon(S.banner.a, S.banner.b); g.restore(); }
-  offscreen(); if (G.mode === 'play' && !p.dead) itemCard();
+  if (TOUCH.on) TOUCH.footer(); else { seed(82); at(g, 46, 684, () => Art.sheep(g, 1.3, 0, { night: 1 })); text(g, `第 ${S.sheep} 只羊`, 74, 693, 24, PAPER, 'left');
+  const b = S.en.find(e => e.big); if (b && G.mode === 'play') { text(g, FOES[b.k].name, 412, 704, 22, PAPER, 'right'); box(g, 430, 690, 470, 15, INK, 3, PAPER); if (b.hp > 0) box(g, 434, 693, 462 * clamp(b.hp / b.max, 0, 1), 9, RED, 0); } else text(g, S.belly ? '嘀嗒 嘀嗒' : S.rm.dream ? '梦里没有钟' : S.deep ? '没有钟' : `三点四十${'七八九'[S.night - 1]}分`, W - 34, 693, 22, PAPER, 'right'); }
+  if (TOUCH.on && S.banner) TOUCH.banner(S.banner); else if (S.banner && S.banner.form) formBanner(); else if (S.banner && S.banner.combo) comboBanner(); else if (S.banner) { const L = S.banner.life || 2.8, t = S.banner.t, a = clamp(Math.min(t * 6, (L - t) * 4), 0, 1); g.save(); g.globalAlpha = a; g.translate(CX, 558 + (1 - a) * 14); ribbon(S.banner.a, S.banner.b); g.restore(); }
+  if (!bed) offscreen(); if (G.mode === 'play' && !p.dead) itemCard();
 }
 function ribbon(a, b) { seed(99); poly(g, [[-300, -54], [296, -60], [304, 42], [-296, 46]], INK, 4); for (let i = 0; i < 3; i++) ln(g, [[-280, 36 - i * 3], [0, 40 - i * 3], [286, 32 - i * 3]], 1.2, 'rgba(239,232,216,.5)'); text(g, a, 0, -8, 40, PAPER, 'center', 900); text(g, b, 0, 24, 21, '#ff8a8a'); }
 function veil(a) { g.fillStyle = `rgba(22,19,26,${a})`; g.fillRect(0, 0, W, H); }
@@ -2252,75 +2321,556 @@ function intro() { // 首领登场
   text(g, '阿眠', 300, 156, 54, PAPER, 'center', 900); text(g, gran ? '织不完毛衣的蜘蛛' : gut ? '吞进肚子的闹钟' : gold ? '没人喂的金鱼' : deep ? '没睡的那个我' : '床底下的那个', 910, 146, 62, '#ff5a60', 'center', 900); text(g, gran ? '这件毛衣，它织了好多年' : gut ? '响了三年，没人按停' : gold ? '它的嘴一直张着' : deep ? '你会的，她全都会' : '它知道你醒着', 910, 676, 28, PAPER); if (t > .5) at(g, 596, 420, () => { text(g, '对', 0, 0, 100, RED, 'center', 900); }, -.15, 1 + Math.max(0, .65 - t) * 3); g.restore();
 }
 let help = false; const mmss = t => `${(t / 60) | 0}分${String((t % 60) | 0).padStart(2, '0')}秒`;
-function deadScreen() { veil(.72); seed(420); poly(g, [[330, 150], [950, 142], [958, 560], [324, 566]], PAPER, 5); text(g, '闹钟响了', CX, 224, 60, RED, 'center', 900); text(g, `数到第 ${S.sheep} 只羊的时候，还是没睡着。`, CX, 282, 27); const by = { fight: '走廊里的涂鸦', mini: '班主任的红笔', boss: '床底下的那个', secret: '墙里面的东西', ...(S.night === 2 ? { fight: S.rm.dream ? '水里的东西' : '教室里的桌椅', mini: '点名册', boss: S.belly ? '吞进肚子的闹钟' : '没人喂的金鱼' } : S.night === 3 ? { fight: S.rm.dream ? '衣柜里的毛线' : '外婆家的老东西', mini: '外婆的缝纫机', boss: '织不完毛衣的蜘蛛' } : {}), devil: '衣柜里的恶魔羊', angel: '月亮上的天使羊', trial: '响个不停的闹钟' }[S.rm.type === 'boss' && S.deep ? '' : S.rm.type] || (S.deep ? '没睡的那个我' : '黑'); text(g, `把你吓醒的是：${by}`, CX, 326, 25); text(g, `${LV().n}　撑了 ${mmss(S.t)}　擦掉 ${S.kills} 个`, CX, 366, 23); const I = S.p.items; I.slice(0, 11).forEach((k, i, a) => at(g, CX + (i - (a.length - 1) / 2) * 50, 424, () => Art.icon(g, k), 0, .68)); if (!I.length) text(g, '口袋是空的', CX, 430, 22); text(g, S.night > 1 ? `回车：再睡第${'一二三'[S.night - 1]}夜　　Esc：回标题` : '回车：再睡一次　　Esc：回标题', CX, 516, 25); }
-function pauseScreen() { veil(.74); seed(430); poly(g, [[400, 90], [880, 84], [886, 640], [394, 644]], PAPER, 5); text(g, '憋着气', CX, 164, 54, RED, 'center', 900); ['继续', '这一夜重来', `声音：${Snd.label}`, `画面震动：${shakeOn ? '开' : '关'}`, '存好，回标题'].forEach((m, i) => { const y = 236 + i * 56, on = cursor === i; if (on) at(g, 500, y - 9, () => Art.sheep(g, 1.4)); text(g, m, CX, y, on ? 34 : 28, on ? RED : INK); }); const c = S.p.combo; text(g, c.length ? '凑成的：' + c.slice(0, 3).map(k => COMBOS[k][2]).join('、') + (c.length > 3 ? ' 等' : '') : '还没有凑成一对的东西', CX, 566, 19, RED); { const f = Object.keys(FORMS).map(k => [k, Math.min(FORMS[k].need, formN(k))]).filter(q => q[1]); text(g, f.length ? '变身：' + f.map(([k, n]) => `${FORMS[k].tag} ${n}/${FORMS[k].need}`).join('　') : '同一类的东西凑够了，会变身', CX, 530, 19, INK); } text(g, `难度：${LV().n}　　地图编号 ${S.seed}`, CX, 612, 17, '#8a8078'); }
+function deadScreen() { if (!TOUCH.on) { veil(.72); seed(420); poly(g, [[330, 150], [950, 142], [958, 560], [324, 566]], PAPER, 5); text(g, '闹钟响了', CX, 224, 60, RED, 'center', 900); text(g, `数到第 ${S.sheep} 只羊的时候，还是没睡着。`, CX, 282, 27); } const by = { fight: '走廊里的涂鸦', mini: '班主任的红笔', boss: '床底下的那个', secret: '墙里面的东西', ...(S.night === 2 ? { fight: S.rm.dream ? '水里的东西' : '教室里的桌椅', mini: '点名册', boss: S.belly ? '吞进肚子的闹钟' : '没人喂的金鱼' } : S.night === 3 ? { fight: S.rm.dream ? '衣柜里的毛线' : '外婆家的老东西', mini: '外婆的缝纫机', boss: '织不完毛衣的蜘蛛' } : {}), devil: '衣柜里的恶魔羊', angel: '月亮上的天使羊', trial: '响个不停的闹钟' }[S.rm.type === 'boss' && S.deep ? '' : S.rm.type] || (S.deep ? '没睡的那个我' : '黑'); if (TOUCH.on) return TOUCH.deadPage(by); text(g, `把你吓醒的是：${by}`, CX, 326, 25); text(g, `${LV().n}　撑了 ${mmss(S.t)}　擦掉 ${S.kills} 个`, CX, 366, 23); const I = S.p.items; I.slice(0, 11).forEach((k, i, a) => at(g, CX + (i - (a.length - 1) / 2) * 50, 424, () => Art.icon(g, k), 0, .68)); if (!I.length) text(g, '口袋是空的', CX, 430, 22); text(g, S.night > 1 ? `回车：再睡第${'一二三'[S.night - 1]}夜　　Esc：回标题` : '回车：再睡一次　　Esc：回标题', CX, 516, 25); }
+function pauseScreen() { if (TOUCH.on) return TOUCH.pausePage(); veil(.74); seed(430); poly(g, [[400, 90], [880, 84], [886, 640], [394, 644]], PAPER, 5); text(g, '憋着气', CX, 164, 54, RED, 'center', 900); ['继续', '这一夜重来', `声音：${Snd.label}`, `画面震动：${shakeOn ? '开' : '关'}`, '存好，回标题'].forEach((m, i) => { const y = 236 + i * 56, on = cursor === i; if (on) at(g, 500, y - 9, () => Art.sheep(g, 1.4)); text(g, m, CX, y, on ? 34 : 28, on ? RED : INK); }); const c = S.p.combo; text(g, c.length ? '凑成的：' + c.slice(0, 3).map(k => COMBOS[k][2]).join('、') + (c.length > 3 ? ' 等' : '') : '还没有凑成一对的东西', CX, 566, 19, RED); { const f = Object.keys(FORMS).map(k => [k, Math.min(FORMS[k].need, formN(k))]).filter(q => q[1]); text(g, f.length ? '变身：' + f.map(([k, n]) => `${FORMS[k].tag} ${n}/${FORMS[k].need}`).join('　') : '同一类的东西凑够了，会变身', CX, 530, 19, INK); } text(g, `难度：${LV().n}　　地图编号 ${S.seed}`, CX, 612, 17, '#8a8078'); }
 
 function edge(d, a) { // 四边往里扎的红色笔触
   g.globalAlpha *= a; g.fillStyle = RED; for (const [x, y, w, r] of [[0, 0, W, 0], [W, 0, H, Math.PI / 2], [W, H, W, Math.PI], [0, H, H, -Math.PI / 2]]) { g.save(); g.translate(x, y); g.rotate(r); g.beginPath(); g.moveTo(0, -4); const n = Math.round(w / 34); for (let i = 0; i <= n; i++) g.lineTo(i / n * w, i % 2 ? d * (.35 + _r() * .75) : d * .18); g.lineTo(w, -4); g.closePath(); g.fill(); g.restore(); }
 }
 function draw() {
+  TOUCH.sync(); if (TOUCH.on && TOUCH.portrait) return;
+  const bed = G.mode !== 'title' && G.mode !== 'win' && darkBed();
+  if (blackMargins !== !!bed) { blackMargins = !!bed; document.body.style.backgroundColor = bed ? '#000' : ''; }
   AT = G.t; const k = cv.width / W; g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (G.mode === 'title') { title(); return; } if (G.mode === 'win') { ending(); return; } moveCam(0);
-  if (slide) { const q = 1 - Math.pow(1 - clamp(slide.t / .34, 0, 1), 3), [x, y] = DIR[slide.d]; g.fillStyle = INK; g.fillRect(0, 0, W, H); g.save(); g.translate(-x * W * q, -y * H * q); g.drawImage(snap, 0, 0, W, H); g.restore(); g.save(); g.translate(x * W * (1 - q), y * H * (1 - q)); g.beginPath(); g.rect(0, 0, W, H); g.clip(); drawRoom(); g.restore(); } else drawRoom();
-  if (G.mode === 'nod') { nodScreen(); return; } if (S.pain > 0) { g.save(); seed(441); g.globalAlpha = S.pain * .75; edge(30 + S.pain * 46, 1); g.restore(); } hud(); if (S.p.hp <= 2 && !S.p.dead) { g.save(); seed(440); g.globalAlpha = .6 + Math.sin(G.t * 6) * .25; edge(26, 1); g.restore(); } if (G.mode === 'intro') intro(); if (G.mode === 'dead') deadScreen(); if (G.mode === 'pause') pauseScreen();
+  if (slide) { const q = 1 - Math.pow(1 - clamp(slide.t / .34, 0, 1), 3), [x, y] = DIR[slide.d]; g.fillStyle = INK; g.fillRect(0, 0, W, H); g.save(); g.translate(-x * W * q, -y * H * q); g.drawImage(snap, 0, 0, W, H); g.restore(); g.save(); g.translate(x * W * (1 - q), y * H * (1 - q)); g.beginPath(); g.rect(0, 0, W, H); g.clip(); drawRoom(bed); g.restore(); } else drawRoom(bed);
+  if (G.mode === 'nod') { nodScreen(); return; } if (!bed && S.pain > 0) { g.save(); seed(441); g.globalAlpha = S.pain * .75; edge(30 + S.pain * 46, 1); g.restore(); } hud(bed); if (!bed && S.p.hp <= 2 && !S.p.dead) { g.save(); seed(440); g.globalAlpha = .6 + Math.sin(G.t * 6) * .25; edge(26, 1); g.restore(); } if (G.mode === 'intro') { intro(); if (TOUCH.on && G.introT > .4) TOUCH.skipIntro(); } if (G.mode === 'dead') deadScreen(); if (G.mode === 'pause') pauseScreen();
 }
 /* ---------- 按键 ---------- */
 const K = {}, M = { x: CX, y: CY, d: false }; const menuN = () => G.mode === 'title' ? MENU.list.length + 2 : 5;
-function again() { Snd.play('ui'); Save.again(); slide = null; } const onward = () => { if (G.mode === 'win' && S.night < LASTNIGHT) { Snd.play('ui'); goNight(S.night + 1); slide = null; } else if (G.mode === 'win') { toTitle(); picking = 1; } else again(); }; function toTitle() { Save.leave(); G.mode = 'title'; cursor = 0; help = false; book = 0; picking = 0; recOpen = 0; recTo = -1; }
-function choose() { Snd.play('ui'); if (G.mode === 'title') { if (cursor === 0) { picking = 1; recTo = -1; } if (cursor === 1) openRecs(1); if (cursor === 2) { book = 1; sel = 0; } if (cursor === 3) help = true; if (cursor === 4) Snd.cycle(); if (cursor === 5) shakeOn = !shakeOn; } else { if (cursor === 0) G.mode = 'play'; if (cursor === 1) again(); if (cursor === 2) Snd.cycle(); if (cursor === 3) shakeOn = !shakeOn; if (cursor === 4) toTitle(); } }
+function resumeGame() { G.mode = TOUCH.resumeMode; TOUCH.resumeMode = 'play'; }
+function again() { TOUCH.resumeMode = 'play'; Snd.play('ui'); Save.again(); slide = null; } const onward = () => { if (G.mode === 'win' && S.night < LASTNIGHT) { Snd.play('ui'); goNight(S.night + 1); slide = null; } else if (G.mode === 'win') { toTitle(); picking = 1; } else again(); }; function toTitle() { TOUCH.resumeMode = 'play'; Save.leave(); G.mode = 'title'; cursor = 0; help = false; book = 0; picking = 0; recOpen = 0; recTo = -1; }
+function choose() { Snd.play('ui'); if (G.mode === 'title') { if (cursor === 0) { picking = 1; recTo = -1; } if (cursor === 1) openRecs(1); if (cursor === 2) { book = 1; sel = 0; } if (cursor === 3) help = true; if (cursor === 4) Snd.cycle(); if (cursor === 5) shakeOn = !shakeOn; } else { if (cursor === 0) resumeGame(); if (cursor === 1) again(); if (cursor === 2) Snd.cycle(); if (cursor === 3) shakeOn = !shakeOn; if (cursor === 4) toTitle(); } }
 addEventListener('keydown', e => {
   if (/^(Arrow|Space|Tab)/.test(e.code)) e.preventDefault(); Snd.wake(); if (e.repeat) return; const c = e.code; PRESS[c] = ++pressN; if ((ADIR[c] || c === 'KeyJ' || c === 'KeyL') && S) { tap.k = c; tap.d = ADIR[c] || null; tap.t = .2; tap.n = S.fired || 0; } const ok = c === 'Enter' || c === 'Space' || c === 'NumpadEnter'; K[c] = 1; if (c === 'KeyM') { Snd.toggle(); return; }
   if (G.mode === 'title' && help) { help = false; Snd.play('ui'); return; } if (G.mode === 'title' && book) { bookKey(c); return; } if (G.mode === 'title' && picking) { levelKey(c); return; } if (G.mode === 'title' && recOpen) { recKey(c); return; }
-  if (G.mode === 'title' || G.mode === 'pause') { if (c === 'ArrowUp' || c === 'KeyW') { cursor = (cursor + menuN() - 1) % menuN(); Snd.play('ui'); } else if (c === 'ArrowDown' || c === 'KeyS') { cursor = (cursor + 1) % menuN(); Snd.play('ui'); } else if (ok || c === 'KeyJ') choose(); else if (G.mode === 'pause' && (c === 'Escape' || c === 'KeyP')) G.mode = 'play'; return; }
+  if (G.mode === 'title' || G.mode === 'pause') { if (c === 'ArrowUp' || c === 'KeyW') { cursor = (cursor + menuN() - 1) % menuN(); Snd.play('ui'); } else if (c === 'ArrowDown' || c === 'KeyS') { cursor = (cursor + 1) % menuN(); Snd.play('ui'); } else if (ok || c === 'KeyJ') choose(); else if (G.mode === 'pause' && (c === 'Escape' || c === 'KeyP')) resumeGame(); return; }
   if (G.mode === 'win' && G.winT < 11) { if (ok) G.winT = Math.max(G.winT, 11); return; } if (G.mode === 'dead' || G.mode === 'win') { if (ok && c !== 'Space') onward(); else if (c === 'KeyR' && G.mode === 'dead') again(); else if (c === 'Escape') toTitle(); return; }
   if (G.mode === 'nod') return; if (G.mode === 'intro') { if (G.introT > .4) G.introT = Math.max(G.introT, 2.4); return; } if (c === 'Escape' || c === 'KeyP') { G.mode = 'pause'; cursor = 0; return; } if (c === 'KeyE' || c === 'KeyK') IN.bomb = 1; if (c === 'Space') IN.use = 1;
 });
 addEventListener('keyup', e => { K[e.code] = 0; }); addEventListener('blur', () => { for (const k in K) K[k] = 0; M.d = false; if (G.mode === 'play' && !G.bot) { G.mode = 'pause'; cursor = 0; } });
 const mpos = e => { const b = cv.getBoundingClientRect(); M.x = (e.clientX - b.left) / b.width * W; M.y = (e.clientY - b.top) / b.height * H; };
 const menuAt = () => { const t = G.mode === 'title'; if (t) { const k = MENU.icon.findIndex(([x, y]) => Math.hypot(M.x - x, M.y - y) < 27); if (k >= 0) return MENU.list.length + k; const i = Math.round((M.y + 11 - MENU.y) / MENU.dy); return M.x > 40 && M.x < 400 && i >= 0 && i < MENU.list.length ? i : -1; } if (M.x < 480 || M.x > 800) return -1; const i = Math.round((M.y + 10 - 236) / 56); return i >= 0 && i < menuN() ? i : -1; };
-cv.addEventListener('mousemove', e => { mpos(e); if (G.mode === 'title' && book) { const i = bookHover(); if (i >= 0) sel = i; return; } if (G.mode === 'title' && picking) { const i = levelAt(); if (i >= 0) lvSel = i; return; } if (G.mode === 'title' && recOpen) { const i = levelAt(); if (i >= 0 && i !== recSel) { recSel = i; recAsk = 0; } return; } if ((G.mode === 'title' && !help) || G.mode === 'pause') { const i = menuAt(); if (i >= 0) cursor = i; } });
-cv.addEventListener('mousedown', e => { if (e.button) return; mpos(e); Snd.wake(); if (G.mode === 'title' && help) { help = false; return; } if (G.mode === 'title' && book) { if (M.y < 136 && M.x > 190 && M.x < 850) { book = M.x < 408 ? 1 : M.x < 632 ? 2 : 3; sel = 0; } else if (bookHover() < 0 && (M.x < 136 || M.x > 1144 || M.y < 44 || M.y > 676 || M.y < 136)) book = 0; return; } if (G.mode === 'title' && picking) { const i = levelAt(); if (i >= 0) { lvSel = i; startLevel(); } else { picking = 0; recTo = -1; } return; } if (G.mode === 'title' && recOpen) { recClick(); return; } if (G.mode === 'title' || G.mode === 'pause') { const i = menuAt(); if (i >= 0) { cursor = i; choose(); } return; } if (G.mode === 'win') { if (G.winT < 11) G.winT = 11; else onward(); return; } if (G.mode === 'dead') { onward(); return; } M.d = true; }); addEventListener('mouseup', () => { M.d = false; });
+cv.addEventListener('mousemove', e => { if (TOUCH.on) return; mpos(e); if (G.mode === 'title' && book) { const i = bookHover(); if (i >= 0) sel = i; return; } if (G.mode === 'title' && picking) { const i = levelAt(); if (i >= 0) lvSel = i; return; } if (G.mode === 'title' && recOpen) { const i = levelAt(); if (i >= 0 && i !== recSel) { recSel = i; recAsk = 0; } return; } if ((G.mode === 'title' && !help) || G.mode === 'pause') { const i = menuAt(); if (i >= 0) cursor = i; } });
+cv.addEventListener('mousedown', e => { if (TOUCH.on || e.button) return; mpos(e); Snd.wake(); if (G.mode === 'title' && help) { help = false; return; } if (G.mode === 'title' && book) { if (M.y < 136 && M.x > 190 && M.x < 850) { book = M.x < 408 ? 1 : M.x < 632 ? 2 : 3; sel = 0; } else if (bookHover() < 0 && (M.x < 136 || M.x > 1144 || M.y < 44 || M.y > 676 || M.y < 136)) book = 0; return; } if (G.mode === 'title' && picking) { const i = levelAt(); if (i >= 0) { lvSel = i; startLevel(); } else { picking = 0; recTo = -1; } return; } if (G.mode === 'title' && recOpen) { recClick(); return; } if (G.mode === 'title' || G.mode === 'pause') { const i = menuAt(); if (i >= 0) { cursor = i; choose(); } return; } if (G.mode === 'win') { if (G.winT < 11) G.winT = 11; else onward(); return; } if (G.mode === 'dead') { onward(); return; } M.d = true; }); addEventListener('mouseup', () => { M.d = false; });
 // 后按的键优先；射击键点一下也算数，正在冷却就先记住 0.2 秒
 const PRESS = {}, ADIR = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }, tap = { k: '', d: null, t: 0, n: 0 }, aim = { n: 0, d: null, back: null }; // aim：按下 J 那一刻的朝向，按住就一直朝那边，可以边退边扔
  let pressN = 0;
 const axis = (neg, pos) => K[neg] && K[pos] ? (PRESS[pos] > PRESS[neg] ? 1 : -1) : (K[pos] || 0) - (K[neg] || 0);
-function readInput(dt) { if (G.bot) return; const p = S.p; IN.mx = axis('KeyA', 'KeyD'); IN.my = axis('KeyW', 'KeyS'); const behind = K.KeyL && !(K.KeyJ && PRESS.KeyJ > PRESS.KeyL) || tap.k === 'KeyL' && tap.t - dt > 0 && tap.n === (S.fired || 0); /* L：永远往身后扔。back 记着原来面对哪边，松手就转回来 */ if (behind) { const l = Math.hypot(IN.mx, IN.my); if (l) aim.back = { p, d: [IN.mx / l, IN.my / l] }; else if (!aim.back || aim.back.p !== p) aim.back = { p, d: [p.ax, p.ay] }; } else if (aim.back) { if (aim.back.p === p) [p.ax, p.ay] = aim.back.d; aim.back = null; } if (K.KeyJ || tap.t > 0) { if (PRESS.KeyJ !== aim.n) { aim.n = PRESS.KeyJ; const l = Math.hypot(IN.mx, IN.my); aim.d = l ? [IN.mx / l, IN.my / l] : [p.ax, p.ay]; } } const auto = () => p.has('dog') || !aim.d ? autoAim() : aim.d; let ax = 0, ay = 0, top = 0; for (const c in ADIR) if (K[c] && PRESS[c] > top) { top = PRESS[c]; [ax, ay] = ADIR[c]; } tap.t -= dt; if (!ax && !ay && behind) { ax = -aim.back.d[0]; ay = -aim.back.d[1]; } if (!ax && !ay && K.KeyJ) [ax, ay] = auto(); if (!ax && !ay && tap.t > 0 && tap.n === (S.fired || 0)) [ax, ay] = tap.d || auto(); if (!ax && !ay && M.d) { const X = M.x + cam.x - p.x, Y = M.y + cam.y - p.y + 26, d = Math.hypot(X, Y) || 1; ax = X / d; ay = Y / d; } IN.ax = ax; IN.ay = ay; }
-function fit() { const b = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = clamp(Math.round(b.width * d), 640, 2560); cv.height = Math.round(cv.width * 9 / 16); }
+function readInput(dt) { if (G.bot) return; if (TOUCH.on) return TOUCH.read(dt); const p = S.p; IN.mx = axis('KeyA', 'KeyD'); IN.my = axis('KeyW', 'KeyS'); const behind = K.KeyL && !(K.KeyJ && PRESS.KeyJ > PRESS.KeyL) || tap.k === 'KeyL' && tap.t - dt > 0 && tap.n === (S.fired || 0); /* L：永远往身后扔。back 记着原来面对哪边，松手就转回来 */ if (behind) { const l = Math.hypot(IN.mx, IN.my); if (l) aim.back = { p, d: [IN.mx / l, IN.my / l] }; else if (!aim.back || aim.back.p !== p) aim.back = { p, d: [p.ax, p.ay] }; } else if (aim.back) { if (aim.back.p === p) [p.ax, p.ay] = aim.back.d; aim.back = null; } if (K.KeyJ || tap.t > 0) { if (PRESS.KeyJ !== aim.n) { aim.n = PRESS.KeyJ; const l = Math.hypot(IN.mx, IN.my); aim.d = l ? [IN.mx / l, IN.my / l] : [p.ax, p.ay]; } } const auto = () => p.has('dog') || !aim.d ? autoAim() : aim.d; let ax = 0, ay = 0, top = 0; for (const c in ADIR) if (K[c] && PRESS[c] > top) { top = PRESS[c]; [ax, ay] = ADIR[c]; } tap.t -= dt; if (!ax && !ay && behind) { ax = -aim.back.d[0]; ay = -aim.back.d[1]; } if (!ax && !ay && K.KeyJ) [ax, ay] = auto(); if (!ax && !ay && tap.t > 0 && tap.n === (S.fired || 0)) [ax, ay] = tap.d || auto(); if (!ax && !ay && M.d) { const X = M.x + cam.x - p.x, Y = M.y + cam.y - p.y + 26, d = Math.hypot(X, Y) || 1; ax = X / d; ay = Y / d; } IN.ax = ax; IN.ay = ay; }
+function fit() { const b = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); cv.width = clamp(Math.round(b.width * d), 640, TOUCH.on ? 1600 : 2560); cv.height = Math.round(cv.width * 9 / 16); }
 let last = 0, acc = 0, prevMode = '';
-function tick(dt) { if (slide) { slide.t += dt; G.t += dt; if (slide.t >= .34) slide = null; } else if (G.mode === 'title' || G.mode === 'dead' || G.mode === 'pause') G.t += dt; else if (G.mode === 'win') { G.t += dt; G.winT += dt; } else { readInput(dt); step(dt); moveCam(dt); } if (G.mode !== prevMode) { if (G.mode === 'win') { if (!G.bot) { wins[G.lv][S.night] = 1; const b = best[G.lv]; if (!S.deep && S.night === 1 && (!b || S.t < b.t)) best[G.lv] = { t: S.t, sheep: S.sheep }; saveLv(); } } if (G.mode === 'pause') Save.leave(); prevMode = G.mode; } if (G.mode !== 'title' && G.mode !== 'pause') Save.watch(dt); }
+function tick(dt) { if (TOUCH.on && TOUCH.portrait) return; if (slide) { slide.t += dt; G.t += dt; if (slide.t >= .34) slide = null; } else if (G.mode === 'title' || G.mode === 'dead' || G.mode === 'pause') G.t += dt; else if (G.mode === 'win') { G.t += dt; G.winT += dt; } else { readInput(dt); step(dt); if (TOUCH.on) TOUCH.afterStep(); moveCam(dt); } if (G.mode !== prevMode) { if (G.mode === 'win') { if (!G.bot) { wins[G.lv][S.night] = 1; const b = best[G.lv]; if (!S.deep && S.night === 1 && (!b || S.t < b.t)) best[G.lv] = { t: S.t, sheep: S.sheep }; saveLv(); } } if (G.mode === 'pause') Save.leave(); prevMode = G.mode; } if (G.mode !== 'title' && G.mode !== 'pause') Save.watch(dt); }
 function loop(t) { acc += Math.min(.05, (t - last) / 1000 || 0); last = t; while (acc >= 1 / 120) { tick(1 / 120); acc -= 1 / 120; } Snd.music(); draw(); requestAnimationFrame(loop); }
 addEventListener('pagehide', () => Save.leave()); document.addEventListener('visibilitychange', () => { if (document.hidden) Save.leave(); }); addEventListener('resize', fit); fit(); Art.build(); requestAnimationFrame(loop);
 </script>
+<script>// touch-ui.js
+'use strict';
+{
+  /* 绘制和点按共用同一组坐标。unit 是按当前画布缩放折算的最小行高。 */
+  TOUCH.targets = [];
+  const target = (id, x, y, w, h, run) => TOUCH.targets.push({ id, x, y, w, h, run });
+  const label = (s, x, y, size = 30, color = INK) => text(g, s, x, y + size * .34, size, color);
+  const button = (id, s, x, y, w, run, hot = false, size = 32) => {
+    const half = w / 2 - 10, h = Math.min(37, TOUCH.unit / 2 - 9);
+    poly(g, [[x - half, y - h + 3], [x + half, y - h], [x + half - 3, y + h - 2], [x - half + 2, y + h]], hot ? RED : WHITE, 4, hot ? INK : '#382e36');
+    label(s, x, y, size, hot ? WHITE : INK);
+    target(id, x, y, w, TOUCH.unit, run);
+  };
+  const chooseAt = i => () => { cursor = i; choose(); };
+  const back = run => button('back', '‹ 返回', 148, 75, 184, () => { Snd.play('ui'); run(); });
+  const description = s => s === ITEMS.dog.d ? '轻点“扔”，小狗瞄最近的怪' : s;
+  const panel = () => { veil(.91); seed(509); paperSheet(54, 24, 1226, 696); };
+  TOUCH.titlePage = () => {
+    seed(342);
+    if (help) return guide();
+    if (book) return album();
+    if (picking) return levels();
+    if (recOpen) return records();
+    const dy = Math.max(96, TOUCH.unit);
+    [...MENU.list, '声音 ' + Snd.label, '震动 ' + (shakeOn ? '开' : '关')].forEach((s, i) => {
+      const x = i % 2 ? 396 : 158, y = 516 + (Math.floor(i / 2) - 1) * dy;
+      if (i < 4) button('home' + i, s, x, y, 224, chooseAt(i), !i, 38);
+      else {
+        blob(g, oval(x, y, 106, 38, 15), INK, 3, PAPER);
+        label(s, x, y, 30, PAPER);
+        target('home' + i, x, y, 216, TOUCH.unit, chooseAt(i));
+      }
+    });
+  };
+  function guide() {
+    panel();
+    back(() => { help = false; });
+    label('怎么玩', CX, 96, 54, RED);
+    fluffy(g, 1060, 112, 1.3, { cap: 1, sleep: 1 });
+    const rows = [
+      ['走', '左半边随处按住，往哪儿推就往哪儿走'],
+      ['扔', '推右摇杆连扔，轻点朝面前扔一只'],
+      ['拿', '靠近了点一下，也能用手里的道具'],
+      ['炸', '放下闹钟炸弹，试试有裂缝的墙'],
+      ['停', '暂停、调声音，或存好回标题']
+    ];
+    rows.forEach(([a, b], i) => {
+      const y = 203 + i * 82;
+      blob(g, oval(264, y, 34, 32), i === 1 ? RED : INK, 3);
+      label(a, 264, y, 34, WHITE);
+      text(g, b, 330, y + 11, 34, INK, 'left');
+    });
+    label('两手一起推，就能边退边扔。别站太久！', CX, 624, 32, RED);
+  }
+  function levels() {
+    veil(.9);
+    back(() => { picking = 0; if (recTo >= 0) recOpen = 1; recTo = -1; });
+    label('今晚想怎么睡？', CX, 78, 48, PAPER);
+    const copy = [['怪慢一点，软一点', '挨打后能多喘口气'], ['原本的样子', '第一次玩可选简单'], ['怪更多、更快、更狠', '擦掉它还会被回击']];
+    LEVELS.forEach((l, i) => {
+      const x = CX + (i - 1) * 384, ink = i === 2 ? PAPER : INK;
+      seed(520 + i);
+      at(g, x, 376, () => {
+        if (lvSel === i) box(g, -178, -238, 356, 480, RED, 0);
+        box(g, -166, -226, 332, 456, i === 2 ? '#241c26' : PAPER, 5, i === 2 ? RED : INK);
+        at(g, -8, -126, () => levelSheep(i, G.t), 0, 2);
+        if (!i) zz(66, -156, G.t, RED);
+        label(l.n, 0, -14, 48, i === 2 ? '#ff626a' : i ? RED : INK);
+        copy[i].forEach((s, j) => label(s, 0, 46 + j * 40, 29, ink));
+        for (let j = 0; j < l.life / 2; j++) at(g, (j - (l.life / 2 - 1) / 2) * 36, 138, () => Art.heart(g, 1, .8, false));
+        label(best[i] ? '最快 ' + mmss(best[i].t) : Object.values(wins[i]).some(Boolean) ? '睡着过了' : '还没睡着过', 0, 190, 28, ink);
+      }, (i - 1) * .016);
+      target('level' + i, x, 376, 344, 470, () => { lvSel = i; startLevel(); });
+    });
+    label('点一只羊，开始这一夜', CX, 666, 30, PAPER);
+  }
+  function records() {
+    veil(.91);
+    if (recAsk) {
+      paperSheet(234, 138, 1046, 580);
+      const action = recAsk === 1 ? '删掉' : '换掉';
+      label('真的要' + action + '第 ' + (recSel + 1) + ' 条记录？', CX, 244, 44, RED);
+      label('原来的记录就找不回来了', CX, 332, 32);
+      button('cancel', '返回', 472, 466, 254, () => { recAsk = 0; });
+      button('confirm', action, 808, 466, 254, recGo, true);
+      return;
+    }
+    back(() => { if (recOpen === 2) picking = 1; recOpen = 0; });
+    label(recOpen === 2 ? '记录满了，换掉哪一条？' : '游戏记录', CX, 74, 46, PAPER);
+    Save.recs.forEach((r, i) => {
+      const x = CX + (i - 1) * 384, m = r?.m;
+      seed(560 + i);
+      box(g, x - 168, 142, 336, 460, m ? PAPER : '#2c2632', 5, recSel === i ? RED : PAPER);
+      const open = () => { recSel = i; recGo(); };
+      if (!m) {
+        fluffy(g, x - 10, 312, 1.65, { lie: 1, sleep: 1, night: 1 });
+        zz(x + 62, 246, G.t + i);
+        label('空着', x, 420, 40, PAPER);
+        label('点这里开新游戏', x, 490, 30, PAPER);
+        target('empty' + i, x, 372, 336, 460, open);
+        return;
+      }
+      const done = m.next > LASTNIGHT, n = m.next && !done ? m.next : m.night;
+      label('第' + '一二三'[n - 1] + '夜　' + LEVELS[m.lv].n, x, 190, 36, RED);
+      at(g, x, 319, () => Art.hero(g, recHero(m)), 0, .95);
+      const count = Math.ceil(m.max / 2), z = Math.min(30, 270 / count);
+      for (let j = 0; j < count; j++) at(g, x + (j - (count - 1) / 2) * z, 349, () => Art.heart(g, clamp((m.dead || done ? m.max : m.hp) - j * 2, 0, 2) / 2, z / 44, false));
+      label(recBad === i ? '这条读不出来了' : done ? '三夜都睡着了' : m.next ? '刚要开始' : m.dead ? '没睡着，从头再睡' : m.deep ? '在更下面的一层' : m.belly ? '在鱼肚子里' : m.dream ? '正在做梦' : '走过 ' + m.rooms + ' 间房', x, 396, 28);
+      label(recWhen(m.at) + '  ' + mmss(m.t), x, 450, 28);
+      target('slot' + i, x, 310, 336, 336, open);
+      if (recOpen === 1) {
+        button('load' + i, m.dead || done ? '再睡' : '接着玩', x - 66, 540, 180, open, true, 30);
+        button('delete' + i, '删掉', x + 92, 540, 132, () => { recSel = i; recAsk = 1; }, false, 28);
+      } else button('replace' + i, '换掉', x, 540, 216, open, true);
+    });
+    label(Save.bad ? '浏览器不能保存，关掉页面记录就没了' : '玩的时候会自动存', CX, 662, 30, Save.bad ? '#ff626a' : PAPER);
+  }
+  function album() {
+    panel();
+    back(() => { book = 0; });
+    const keys = [BOOK, PAIRS, Object.keys(FORMS)], seen = [found.items, found.combos, found.forms];
+    ['道具', '一对儿', '变身'].forEach((s, i) => {
+      const count = keys[i].filter(k => seen[i][k]).length;
+      button('tab' + i, s + ' ' + count + '/' + keys[i].length, 408 + i * 302, 76, 286, () => { book = i + 1; sel = 0; }, book === i + 1);
+    });
+    if (book === 3) return forms();
+    const items = book === 1, cols = items ? Math.min(10, Math.floor(1100 / TOUCH.unit)) : 5;
+    const rows = Math.max(1, Math.floor(364 / TOUCH.unit)), per = rows * cols, page = Math.floor(sel / per);
+    const pages = Math.ceil(bookN() / per), w = 1100 / cols, h = 364 / rows;
+    const icon = (k, x, y) => {
+      if (found.items[k]) at(g, x, y, () => Art.icon(g, k), 0, .9);
+      else label('？', x, y, 42, '#8c8181');
+    };
+    for (let j = 0; j < per; j++) {
+      const i = page * per + j;
+      if (i >= bookN()) break;
+      const x = 90 + (j % cols + .5) * w, y = 142 + (Math.floor(j / cols) + .5) * h;
+      seed(610 + i);
+      const color = i === sel ? RED : '#baaea2', fill = i === sel ? WHITE : '#e5dbcb';
+      if (items) {
+        blob(g, oval(x, y, 40, 39, 14), fill, i === sel ? 5 : 2, color);
+        icon(BOOK[i], x, y);
+      } else {
+        box(g, x - 103, y - 39, 206, 78, fill, i === sel ? 5 : 2, color);
+        const [a, b] = COMBOS[PAIRS[i]];
+        icon(a, x - 56, y);
+        label('+', x, y, 34, RED);
+        icon(b, x + 56, y);
+      }
+      target('cell' + book + '-' + i, x, y, w, h, () => { sel = i; });
+    }
+    ln(g, [[92, 522], [622, 519], [1190, 522]], 3, '#b8aa9c');
+    if (pages > 1) {
+      for (const d of [-1, 1]) button('flip' + d, d < 0 ? '上页' : '下页', CX + d * 486, 607, 162, () => { sel = (page + d + pages) % pages * per; });
+    }
+    let name, detail;
+    if (items) {
+      const k = BOOK[sel], a = ITEMS[k];
+      name = found.items[k] ? a.n : '还没捡到过';
+      detail = found.items[k] ? description(a.d) : '';
+      if (found.items[k] && a.act) name += '　点“拿”用，打赢 ' + a.act + ' 间充满';
+    } else {
+      const k = PAIRS[sel], [a, b, n, d] = COMBOS[k], nm = id => found.items[id] ? ITEMS[id].n : '没见过的东西';
+      name = found.combos[k] ? n : '还没凑成';
+      detail = found.combos[k] ? d : nm(a) + ' + ' + nm(b);
+    }
+    label(name, CX, 562, 32);
+    label(detail, CX, 612, 30, RED);
+    label((page + 1) + ' / ' + pages, CX, 661, 28, GREY);
+  }
+  function forms() {
+    const keys = Object.keys(FORMS);
+    keys.forEach((k, i) => {
+      const x = CX + (i - 2) * 222, a = FORMS[k], ok = found.forms[k];
+      box(g, x - 101, 150, 202, 168, sel === i ? WHITE : '#e5dbcb', 4, sel === i ? RED : '#baaea2');
+      if (ok) at(g, x, 253, () => Art.hero(g, dressed(a.set.slice(0, a.need), k)), 0, .76);
+      else label('？', x, 214, 64, '#8c8181');
+      label(ok ? a.n : a.tag + ' ' + a.need + ' 件', x, 285, 28);
+      target('form' + i, x, 234, 202, 168, () => { sel = i; });
+    });
+    const k = keys[sel], a = FORMS[k];
+    a.set.forEach((id, i, all) => {
+      const x = CX + (i - (all.length - 1) / 2) * 72;
+      if (found.items[id]) at(g, x, 363, () => Art.icon(g, id), 0, .72);
+      else label('？', x, 363, 32, '#8c8181');
+    });
+    label(a.tag + '凑够 ' + a.need + ' 件变身' + (found.forms[k] ? '　' + a.d : ''), CX, 430, 30, RED);
+    ln(g, [[90, 468], [1190, 466]], 3, '#b8aa9c');
+    SECRETS.forEach(([id, s], i) => {
+      const x = 222 + (i % 4) * 278, y = 504 + Math.floor(i / 4) * 48;
+      label(found.ends[id] ? s : '？ ？ ？', x, y, 28, found.ends[id] ? INK : '#8c8181');
+    });
+  }
+  TOUCH.pausePage = () => {
+    veil(.78);
+    seed(430);
+    paperSheet(146, 40, 1134, 680);
+    fluffy(g, 394, 122, .98, { sleep: 1, lie: 1 });
+    label('憋着气', CX, 115, 52, RED);
+    const dy = Math.max(104, TOUCH.unit);
+    button('resume', '继续', CX, 212, 462, chooseAt(0), true, 38);
+    ['这一夜重来', '声音 ' + Snd.label, '震动 ' + (shakeOn ? '开' : '关'), '存好，回标题'].forEach((s, i) => {
+      button('pause' + (i + 1), s, i % 2 ? 848 : 432, 212 + (i < 2 ? 1 : 2) * dy, 382, chooseAt(i + 1));
+    });
+    const progress = Object.keys(FORMS).filter(formN).map(k => FORMS[k].tag + ' ' + Math.min(FORMS[k].need, formN(k)) + '/' + FORMS[k].need);
+    label(progress.join('　') || '同类道具凑够了，会变身', CX, 514, 28);
+    label(S.p.combo.slice(0, 3).map(k => COMBOS[k][2]).join('、') + (S.p.combo.length > 3 ? ' 等' : '') || '还没凑成一对', CX, 566, 28, RED);
+    label(LV().n + '　地图编号 ' + S.seed, CX, 624, 28, GREY);
+  };
+  TOUCH.deadPage = by => {
+    veil(.79);
+    seed(420);
+    paperSheet(220, 70, 1060, 650);
+    label('闹钟响了', CX, 156, 60, RED);
+    label('数到第 ' + S.sheep + ' 只羊，还是没睡着。', CX, 240, 34);
+    label('把你吓醒的是' + by, CX, 300, 32);
+    label(LV().n + '　撑了 ' + mmss(S.t) + '　擦掉 ' + S.kills + ' 个', CX, 365, 30);
+    if (!S.p.items.length) label('口袋是空的', CX, 448, 30, GREY);
+    S.p.items.slice(0, 11).forEach((k, i, a) => at(g, CX + (i - (a.length - 1) / 2) * 60, 446, () => Art.icon(g, k), 0, .8));
+    button('title', '回标题', 450, 554, 290, toTitle);
+    button('again', '再睡第' + '一二三'[S.night - 1] + '夜', 820, 554, 328, onward, true);
+  };
+  TOUCH.winPage = (t, n2, n3, all3, deep) => {
+    seed(410);
+    button('title', '回标题', 338, 122, 218, toTitle);
+    if (t < 11) {
+      button('skip', '跳过', 780, 564, 230, () => { G.winT = 11; });
+      return;
+    }
+    S.p.items.slice(0, 10).forEach((k, i, a) => at(g, 778 + (i - (a.length - 1) / 2) * 50, 95, () => Art.icon(g, k), 0, .6));
+    const end = n3 ? all3 : n2 ? S.belly : deep;
+    label('第' + '一二三'[S.night - 1] + '夜 ' + (end ? '真的睡着了' : '完'), 780, 468, 38, RED);
+    label(LV().n + '　' + mmss(S.t) + '　' + S.sheep + ' 只羊　擦掉 ' + S.kills + ' 个', 780, 517, 28);
+    if (!end && S.notes.length < 3) label((n3 ? '红毛线 ' : n2 ? '鱼食 ' : '日记 ') + S.notes.length + '/3', 594, 598, 28);
+    button('onward', n3 ? '新游戏' : n2 ? '去第三夜' : '去第二夜', 878, 594, 310, onward, true);
+  };
+  TOUCH.skipIntro = () => button('skipIntro', '跳过', 184, 628, 200, () => { G.introT = Math.max(G.introT, 2.4); });
+  TOUCH.floor = () => {
+    g.globalAlpha = .76;
+    label('第一夜　床底下', CX, 210, 30, RED);
+    label('左边滑动走路', 417, 292);
+    label('推右摇杆扔羊', 858, 292);
+    if (S.banner) { g.globalAlpha = 1; return; }
+    label('点“炸”放炸弹', 417, 480);
+    label('点“拿”拿道具', 858, 480);
+    label('两手一起推，边退边扔', CX, 567, 28);
+    g.globalAlpha = 1;
+  };
+  TOUCH.footer = () => {
+    seed(82);
+    const boss = S.en.find(e => e.big);
+    box(g, 322, 656, 636, 58, 'rgba(22,19,26,.86)', 0);
+    if (boss) {
+      text(g, FOES[boss.k].name, 586, 698, 28, PAPER, 'right');
+      box(g, 606, 675, 332, 20, INK, 3, PAPER);
+      if (boss.hp > 0) box(g, 610, 679, 324 * clamp(boss.hp / boss.max, 0, 1), 12, RED, 0);
+    } else {
+      at(g, 380, 684, () => Art.sheep(g, 1.3, 0, { night: 1 }));
+      text(g, '第 ' + S.sheep + ' 只羊', 418, 695, 28, PAPER, 'left');
+      label(S.belly ? '嘀嗒 嘀嗒' : S.rm.dream ? '梦里没有钟' : S.deep ? '没有钟' : '三点四十' + '七八九'[S.night - 1] + '分', 820, 684, 28, PAPER);
+    }
+  };
+  TOUCH.card = (a, b, c, v) => {
+    seed(98);
+    const verb = v === '拿走' ? '' : v;
+    const lines = [a + (v ? '　点“拿”' + verb : ''), description(b), c].filter(Boolean);
+    const h = 44 * lines.length + 20;
+    box(g, 298, 12, 684, h, INK, 4, v ? RED : PAPER);
+    lines.forEach((s, i) => label(s, CX, 44 + i * 44, i ? 28 : 32, i ? '#ffb3b0' : WHITE));
+  };
+  TOUCH.banner = B => {
+    const t = B.t, life = B.life || 2.8, s = description(B.b) || '';
+    g.save();
+    seed(99);
+    g.globalAlpha = clamp(Math.min(t * 6, (life - t) * 4), 0, 1);
+    const lines = s.length > 19 ? [s.slice(0, 16), s.slice(16)] : [s];
+    const y = 594 - lines.length * 36;
+    box(g, 332, y - 42, 616, 74 + lines.length * 36, INK, 4, B.combo || B.form ? RED : PAPER);
+    label((B.form ? '变身！' : '') + B.a, CX, y, 36, WHITE);
+    lines.forEach((l, i) => label(l, CX, y + 46 + i * 36, 28, '#ffb3b0'));
+    if (B.combo || B.form) {
+      const ids = B.combo ? COMBOS[B.combo].slice(0, 2) : FORMS[B.form].set.filter(k => S.p.items.includes(k) || S.p.act === k).slice(0, 4);
+      ids.forEach((k, i) => at(g, CX + (i - (ids.length - 1) / 2) * 86, y - 76, () => {
+        blob(g, oval(0, 0, 40, 39, 14), WHITE, 4, RED);
+        Art.icon(g, k);
+      }));
+    }
+    g.restore();
+  };
+}
+</script>
 <script>// web.js
 'use strict';
-// 只给网页版用：点画面提示、手机触屏按键。按键都转成键盘事件，规则和本地版完全一样
 {
-  const $ = i => document.getElementById(i), hint = $('hint'), pad = $('pad'), stick = $('stick'), knob = $('knob');
-  const send = (t, c) => dispatchEvent(new KeyboardEvent(t, { code: c, bubbles: true, cancelable: true }));
-  const down = new Set(), set = (c, on) => { if (on === down.has(c)) return; if (on) down.add(c); else down.delete(c); send(on ? 'keydown' : 'keyup', c); };
-  const freeAll = () => { for (const c of [...down]) set(c, false); };
-  let touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches;
-  addEventListener('touchstart', () => { touch = true; }, { passive: true, capture: true });
-  addEventListener('contextmenu', e => { if (touch) e.preventDefault(); });
-  // 摇杆：八个方向
-  let sid = null, ox = 0, oy = 0;
-  const steer = e => { const x = e.clientX - ox, y = e.clientY - oy, d = Math.hypot(x, y), r = stick.clientWidth / 2, k = d > r ? r / d : 1; knob.style.transform = `translate(${x * k}px,${y * k}px)`; const on = d > r * .24, a = on ? x / d : 0, b = on ? y / d : 0; set('KeyA', a < -.38); set('KeyD', a > .38); set('KeyW', b < -.38); set('KeyS', b > .38); };
-  const drop = e => { if (e.pointerId !== sid) return; sid = null; knob.style.transform = ''; for (const c of ['KeyA', 'KeyD', 'KeyW', 'KeyS']) set(c, false); };
-  stick.addEventListener('pointerdown', e => { e.preventDefault(); sid = e.pointerId; stick.setPointerCapture(sid); const b = stick.getBoundingClientRect(); ox = b.left + b.width / 2; oy = b.top + b.height / 2; steer(e); });
-  stick.addEventListener('pointermove', e => { if (e.pointerId === sid) steer(e); });
-  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) stick.addEventListener(t, drop);
-  for (const b of pad.querySelectorAll('button')) { const c = b.dataset.k; if (c === 'KeyJ') continue; b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(c, true); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => set(c, false)); }
-  // “扔”键：点住朝面对的方向扔，往哪边拖就往哪边扔
-  { const b = pad.querySelector('[data-k=KeyJ]'), A = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']; let id = null, x0 = 0, y0 = 0; const hold = k => { for (const c of ['KeyJ', ...A]) if (c !== k) set(c, false); if (k) set(k, true); };
-    b.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; b.setPointerCapture(id); x0 = e.clientX; y0 = e.clientY; hold('KeyJ'); });
-    b.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const x = e.clientX - x0, y = e.clientY - y0; if (Math.hypot(x, y) > 22) hold(Math.abs(x) > Math.abs(y) ? A[x > 0 ? 1 : 0] : A[y > 0 ? 3 : 2]); else if (!A.some(k => down.has(k))) hold('KeyJ'); });
-    for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, e => { if (e.pointerId === id) { id = null; hold(null); } }); }
-  // 只在打的时候露出按键；没点过画面时提醒一下
-  let was = null;
-  setInterval(() => { const on = touch && ['play', 'intro', 'nod'].includes(G.mode); if (on !== was) { was = on; pad.hidden = !on; if (!on) freeAll(); } hint.hidden = touch || document.hasFocus(); }, 120);
-  addEventListener('pointerdown', () => { try { focus(); } catch (e) { /* 不影响 */ } }, true);
+  const $ = id => document.getElementById(id), pad = $('pad'), turn = $('turn'), hint = $('hint');
+  const left = $('stick'), right = $('throw'), takeButton = $('take');
+  const fingers = new Map();
+  let walk, cast, shot, menuFinger, previous, wasPlaying = false;
+  const transition = () => G.mode === 'intro' || G.mode === 'nod';
+  const playing = () => G.mode === 'play' && !S.p.dead && !slide && !TOUCH.portrait;
+  const inside = e => e.clientX >= 0 && e.clientX < innerWidth && e.clientY >= 0 && e.clientY < innerHeight;
+  const release = id => {
+    const f = fingers.get(id);
+    if (!f) return;
+    fingers.delete(id);
+    if (f === walk) walk = null;
+    if (f === cast) cast = null;
+    if (f === menuFinger) menuFinger = null;
+    if (!f.el) return;
+    f.el.classList.remove('active', 'pressed');
+    if (f.knob) f.knob.style.transform = '';
+    if (f.el === left) left.style.left = left.style.top = left.style.bottom = '';
+  };
+  TOUCH.reset = () => {
+    for (const id of fingers.keys()) release(id);
+    shot = null;
+    IN.mx = IN.my = IN.ax = IN.ay = IN.use = IN.bomb = 0;
+    M.d = false;
+    tap.t = 0;
+    aim.back = null;
+    for (const key in K) K[key] = 0;
+  };
+  const pause = () => {
+    TOUCH.reset();
+    if (!G.bot && ['play', 'intro', 'nod'].includes(G.mode)) {
+      TOUCH.resumeMode = G.mode;
+      G.mode = 'pause';
+      cursor = 0;
+    }
+  };
+  const layout = () => {
+    TOUCH.portrait = TOUCH.on && innerHeight > innerWidth;
+    turn.hidden = !TOUCH.portrait;
+    if (TOUCH.portrait) { pause(); return; }
+    if (!TOUCH.on) return;
+    const h = pad.parentElement.clientHeight, css = getComputedStyle(document.body);
+    const safe = h - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+    const size = clamp(safe * .34, 90, 158);
+    const rect = cv.getBoundingClientRect();
+    const top = rect.top - parseFloat(css.paddingTop), belowMap = top + rect.height * .2;
+    /* 两侧余量不够时，拿键向上错开右门和门外的标记。 */
+    const margin = innerWidth - parseFloat(css.paddingRight) - rect.right;
+    const bottom = clamp(safe * .04, 9, 34);
+    const nearDoor = margin + rect.width * .09 < 137 && safe - bottom - size - 43 < top + rect.height * .66;
+    takeButton.style.bottom = nearDoor ? (safe - top - rect.height * .43 + 6) + 'px' : '';
+    pad.style.setProperty('--stop', Math.min(safe - size - 142, Math.max(belowMap, safe - size - 196)) + 'px');
+    pad.style.setProperty('--size', size + 'px');
+    pad.style.setProperty('--bottom', bottom + 'px');
+    TOUCH.unit = Math.max(88, Math.ceil(41 * W / rect.width));
+  };
+  const switchTo = on => {
+    if (TOUCH.on === on) return;
+    TOUCH.reset();
+    TOUCH.on = on;
+    document.body.classList.toggle('mobile', on);
+    layout();
+    fit();
+    draw();
+  };
+  /* 只调按钮亮度，价格和能否使用仍由游戏判定。 */
+  const canTake = () => {
+    const p = S.p;
+    if (S.near) {
+      const { kind, o } = S.near;
+      if (kind === 'mach') return o.k === 'egg' ? p.coins >= 2 : o.k === 'blood' ? p.hp > 1 : !!p.items.length;
+      return !(o.price > p.coins || (o.heart && !canPay(o)) || (kind === 'pick' && o.k === 'h2' && p.hp >= p.max));
+    }
+    if (!p.act || p.charge < ITEMS[p.act].act) return false;
+    if (p.act === 'candy') return p.hp < p.max;
+    if (p.act === 'dice') return S.rm.items.some(i => !i.taken);
+    if (p.act === 'crayon') return !!(S.rm.cleared && drawTo());
+    return true;
+  };
+  TOUCH.sync = () => {
+    TOUCH.targets.length = 0;
+    const on = TOUCH.on && playing();
+    const visible = on || (TOUCH.on && transition() && !TOUCH.portrait);
+    if (pad.hidden === visible) pad.hidden = !visible;
+    const hideHint = TOUCH.on || document.hasFocus();
+    if (hint.hidden !== hideHint) hint.hidden = hideHint;
+    if (!TOUCH.on) return;
+    if (previous !== G.mode || wasPlaying !== on) {
+      TOUCH.reset();
+      pad.classList.toggle('transition', transition());
+    }
+    previous = G.mode;
+    wasPlaying = on;
+    if (on) takeButton.classList.toggle('lit', canTake());
+  };
+  TOUCH.afterStep = () => {
+    if (!playing() && wasPlaying) { TOUCH.reset(); wasPlaying = false; }
+  };
+  TOUCH.read = dt => {
+    IN.mx = walk?.x || 0;
+    IN.my = walk?.y || 0;
+    IN.ax = IN.ay = 0;
+    if (!playing()) return;
+    /* 推杆始终指定方向。轻点或原地按住等同 J，只有带小狗时才用原来的瞄准。 */
+    if (cast?.x || cast?.y) {
+      IN.ax = cast.x;
+      IN.ay = cast.y;
+    } else if (cast && !cast.pushed && (cast.delay -= dt) <= 0) {
+      if (!cast.face) cast.face = [S.p.ax, S.p.ay];
+      [IN.ax, IN.ay] = S.p.has('dog') ? autoAim() : cast.face;
+    } else if (shot) {
+      if (shot.fired !== S.fired || (shot.time -= dt) <= 0) shot = null;
+      else [IN.ax, IN.ay] = shot.tap && S.p.has('dog') ? autoAim() : shot.dir;
+    }
+  };
+  const steer = (f, e) => {
+    const x = e.clientX - f.ox, y = e.clientY - f.oy, length = Math.hypot(x, y);
+    const k = Math.min(1, f.radius / (length || 1));
+    f.knob.style.transform = 'translate(' + x * k + 'px,' + y * k + 'px) rotate(-5deg)';
+    const active = length > 7;
+    f.x = active ? x / length : 0;
+    f.y = active ? y / length : 0;
+    if (active) f.pushed = true;
+  };
+  const full = async () => {
+    if (!/Android/i.test(navigator.userAgent)) return;
+    try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); } catch {}
+    try { await screen.orientation.lock('landscape'); } catch {}
+  };
+  const hit = e => {
+    mpos(e);
+    return TOUCH.targets.find(b => Math.abs(b.x - M.x) <= b.w / 2 && Math.abs(b.y - M.y) <= b.h / 2);
+  };
+  const down = e => {
+    if (e.pointerType === 'mouse') { switchTo(false); return; }
+    switchTo(true);
+    e.preventDefault();
+    if (TOUCH.portrait || fingers.has(e.pointerId)) return;
+    const el = e.target.closest('button,.stick');
+    const f = { el, ox: e.clientX, oy: e.clientY, fired: S?.fired };
+    if (el === $('stop') && (playing() || transition())) { pause(); draw(); return; }
+    if (!playing()) {
+      if (menuFinger) return;
+      f.target = hit(e);
+      if (!f.target) return;
+      menuFinger = f;
+    } else if (el?.tagName === 'BUTTON') {
+      if ([...fingers.values()].some(q => q.el === el)) return;
+      el.classList.add('pressed');
+      if (el === takeButton) IN.use = 1;
+      else IN.bomb = 1;
+    } else {
+      if (e.clientX < innerWidth / 2) {
+        if (walk) return;
+        walk = f;
+        f.el = left;
+        const r = pad.getBoundingClientRect();
+        left.style.left = e.clientX - r.left - left.offsetWidth / 2 + 'px';
+        left.style.top = e.clientY - r.top - left.offsetHeight / 2 + 'px';
+        left.style.bottom = 'auto';
+      } else {
+        if (cast || el !== right) return;
+        cast = f;
+        cast.delay = .16;
+        shot = null;
+      }
+      f.el.classList.add('active');
+      f.knob = f.el.firstElementChild;
+      f.radius = f.el.offsetWidth * .29;
+      steer(f, e);
+    }
+    fingers.set(e.pointerId, f);
+    try { e.target.setPointerCapture(e.pointerId); } catch { /* 仍由窗口收尾 */ }
+  };
+  const finish = e => {
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    const ok = e.type === 'pointerup' && inside(e);
+    const target = ok && f === menuFinger && hit(e);
+    if (ok && f === cast && playing() && f.fired === S.fired && (!f.pushed || f.x || f.y)) {
+      shot = { tap: !f.pushed, dir: f.pushed ? [f.x, f.y] : [S.p.ax, S.p.ay], fired: S.fired, time: Math.max(.2, S.p.cd + .04) };
+    }
+    release(e.pointerId);
+    if (target && target.id === f.target.id && Math.hypot(e.clientX - f.ox, e.clientY - f.oy) < 24) {
+      const from = G.mode;
+      target.run();
+      if (target.id === 'home0' || target.id === 'onward' || (['title', 'pause'].includes(from) && (playing() || transition()))) full();
+      draw();
+    }
+  };
+  addEventListener('pointerdown', e => { try { focus(); } catch {} down(e); }, { capture: true, passive: false });
+  addEventListener('pointermove', e => {
+    const f = fingers.get(e.pointerId);
+    if (!f) return;
+    if (!inside(e)) release(e.pointerId);
+    else if (f.knob) steer(f, e);
+  }, true);
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) addEventListener(t, finish, true);
+  addEventListener('pointerout', e => { if (!e.relatedTarget) release(e.pointerId); }, true);
+  addEventListener('keydown', () => switchTo(false), true);
+  addEventListener('resize', () => { if (TOUCH.on) { TOUCH.reset(); layout(); } });
+  for (const t of ['blur', 'pagehide']) addEventListener(t, () => { if (TOUCH.on) pause(); }, true);
+  document.addEventListener('visibilitychange', () => { if (document.hidden && TOUCH.on) pause(); });
+  for (const t of ['touchend', 'pointerup']) addEventListener(t, e => { if (e.pointerType !== 'mouse') Snd.wake(); }, { capture: true, passive: true });
+  for (const t of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(t, e => { if (TOUCH.on) e.preventDefault(); }, { passive: false });
+  const ctx = turn.querySelector('canvas').getContext('2d');
+  seed(409);
+  fluffy(ctx, 166, 161, 2.8, { sleep: 1, night: 1, cap: 1, tilt: -.1 });
+  ln(ctx, [[322, 190], [384, 155], [402, 70], [369, 30]], 10, RED);
+  ln(ctx, [[358, 79], [365, 24], [418, 29]], 10, RED);
+  switchTo(matchMedia('(pointer:coarse)').matches);
 }
 </script>
 <script>{ // 手写字体慢慢下，下好了自动换上；下不来也不耽误玩
 document.getElementById('load').remove();
-const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap&text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C3%97%E2%80%94%E2%80%9C%E2%80%9D%E2%80%A6%E2%99%AA%E2%9C%B6%E3%80%80%E3%80%81%E3%80%82%E3%80%8C%E3%80%8D%E4%B8%80%E4%B8%83%E4%B8%89%E4%B8%8A%E4%B8%8B%E4%B8%8D%E4%B8%96%E4%B8%9C%E4%B8%A2%E4%B8%A4%E4%B8%AA%E4%B8%AD%E4%B8%B2%E4%B8%B4%E4%B8%B8%E4%B8%BB%E4%B8%BE%E4%B9%85%E4%B9%88%E4%B9%8B%E4%B9%90%E4%B9%9D%E4%B9%9F%E4%B9%A6%E4%B9%B0%E4%B9%B3%E4%BA%86%E4%BA%8B%E4%BA%8C%E4%BA%91%E4%BA%92%E4%BA%94%E4%BA%9B%E4%BA%A4%E4%BA%AE%E4%BA%BA%E4%BB%80%E4%BB%8A%E4%BB%8E%E4%BB%A3%E4%BB%A4%E4%BB%A5%E4%BB%AC%E4%BB%B0%E4%BB%B6%E4%BB%BB%E4%BC%8F%E4%BC%98%E4%BC%9A%E4%BC%9E%E4%BC%A4%E4%BC%B8%E4%BD%8D%E4%BD%8E%E4%BD%8F%E4%BD%93%E4%BD%95%E4%BD%9C%E4%BD%A0%E4%BD%B3%E4%BD%BF%E4%BE%BF%E5%80%8D%E5%80%92%E5%80%99%E5%80%BC%E5%81%8F%E5%81%9A%E5%81%9C%E5%81%B7%E5%83%8F%E5%84%BF%E5%85%85%E5%85%88%E5%85%89%E5%85%94%E5%85%A5%E5%85%A8%E5%85%AB%E5%85%AD%E5%85%B3%E5%85%B6%E5%85%B7%E5%86%8C%E5%86%8D%E5%86%92%E5%86%99%E5%86%B2%E5%86%B3%E5%86%B7%E5%87%80%E5%87%86%E5%87%89%E5%87%91%E5%87%A0%E5%87%B6%E5%87%BA%E5%87%BB%E5%87%BD%E5%88%80%E5%88%86%E5%88%92%E5%88%97%E5%88%98%E5%88%99%E5%88%9A%E5%88%9B%E5%88%A0%E5%88%A4%E5%88%AB%E5%88%B0%E5%88%BA%E5%88%BB%E5%89%8D%E5%89%A9%E5%89%AA%E5%8A%9B%E5%8A%9E%E5%8A%A0%E5%8A%A8%E5%8B%87%E5%8B%92%E5%8B%A4%E5%8C%85%E5%8C%99%E5%8D%81%E5%8D%83%E5%8D%8A%E5%8D%95%E5%8D%96%E5%8D%A0%E5%8D%A1%E5%8D%B4%E5%8D%B7%E5%8E%85%E5%8E%8B%E5%8E%98%E5%8E%9F%E5%8E%BB%E5%8F%88%E5%8F%89%E5%8F%8C%E5%8F%8D%E5%8F%91%E5%8F%97%E5%8F%98%E5%8F%A0%E5%8F%A3%E5%8F%A5%E5%8F%A6%E5%8F%AA%E5%8F%AB%E5%8F%AE%E5%8F%AF%E5%8F%B0%E5%8F%B3%E5%8F%B7%E5%90%83%E5%90%84%E5%90%88%E5%90%8A%E5%90%8C%E5%90%8D%E5%90%8E%E5%90%90%E5%90%91%E5%90%93%E5%90%97%E5%90%9E%E5%90%A7%E5%90%AC%E5%90%B5%E5%90%B8%E5%90%B9%E5%91%8A%E5%91%9C%E5%91%A8%E5%91%BC%E5%91%BD%E5%92%8C%E5%92%92%E5%92%94%E5%92%95%E5%92%9A%E5%92%AC%E5%93%8D%E5%93%94%E5%93%97%E5%93%A8%E5%93%AA%E5%93%B2%E5%94%B1%E5%95%84%E5%95%A6%E5%95%AA%E5%96%82%E5%96%98%E5%96%9D%E5%96%B7%E5%97%92%E5%97%9D%E5%97%A4%E5%98%80%E5%98%98%E5%98%B4%E5%99%8E%E5%99%97%E5%99%9C%E5%99%A8%E5%9A%BC%E5%9B%9B%E5%9B%9E%E5%9B%A2%E5%9B%B0%E5%9B%B4%E5%9B%BD%E5%9B%BE%E5%9C%86%E5%9C%88%E5%9C%9F%E5%9C%A8%E5%9C%B0%E5%9C%BA%E5%9D%8F%E5%9D%90%E5%9D%91%E5%9D%97%E5%9E%82%E5%9E%AB%E5%A0%86%E5%A2%99%E5%A2%A8%E5%A3%81%E5%A3%B0%E5%A3%B3%E5%A3%B6%E5%A4%84%E5%A4%87%E5%A4%96%E5%A4%9A%E5%A4%9C%E5%A4%9F%E5%A4%A7%E5%A4%A9%E5%A4%AA%E5%A4%AE%E5%A4%B1%E5%A4%B4%E5%A4%B9%E5%A5%91%E5%A5%96%E5%A5%97%E5%A5%B6%E5%A5%B9%E5%A5%BD%E5%A6%88%E5%A7%8B%E5%A9%86%E5%AD%90%E5%AD%97%E5%AD%98%E5%AD%A6%E5%AE%83%E5%AE%88%E5%AE%89%E5%AE%8C%E5%AE%9A%E5%AE%9E%E5%AE%A4%E5%AE%B6%E5%AE%B9%E5%AF%86%E5%AF%B9%E5%AF%BB%E5%B0%81%E5%B0%84%E5%B0%8F%E5%B0%91%E5%B0%96%E5%B0%B1%E5%B0%BA%E5%B0%BE%E5%B1%80%E5%B1%82%E5%B1%8B%E5%B1%8F%E5%B1%91%E5%B2%81%E5%B7%A5%E5%B7%A6%E5%B7%A8%E5%B7%AE%E5%B7%B1%E5%B7%B2%E5%B7%B4%E5%B7%BE%E5%B8%83%E5%B8%88%E5%B8%9A%E5%B8%A7%E5%B8%AD%E5%B8%AE%E5%B8%B8%E5%B8%BD%E5%B9%85%E5%B9%95%E5%B9%B2%E5%B9%B3%E5%B9%B4%E5%BA%8A%E5%BA%95%E5%BA%9F%E5%BA%A6%E5%BB%8A%E5%BC%80%E5%BC%84%E5%BC%8F%E5%BC%A0%E5%BC%AF%E5%BC%B9%E5%BD%92%E5%BD%93%E5%BD%95%E5%BD%B1%E5%BE%80%E5%BE%84%E5%BE%88%E5%BE%8B%E5%BE%97%E5%BE%AA%E5%BF%83%E5%BF%98%E5%BF%AB%E6%80%81%E6%80%8E%E6%80%AA%E6%80%BB%E6%81%B6%E6%83%B3%E6%84%8F%E6%84%A3%E6%84%BF%E6%85%A2%E6%86%8B%E6%88%8F%E6%88%90%E6%88%91%E6%88%96%E6%88%98%E6%88%AA%E6%88%B4%E6%88%BF%E6%89%80%E6%89%87%E6%89%8B%E6%89%8D%E6%89%8E%E6%89%93%E6%89%94%E6%89%A3%E6%89%AB%E6%89%AF%E6%89%B9%E6%89%BE%E6%8A%8A%E6%8A%93%E6%8A%A5%E6%8A%AB%E6%8A%AC%E6%8A%B1%E6%8A%BD%E6%8B%89%E6%8B%8D%E6%8B%90%E6%8B%96%E6%8B%9B%E6%8B%A6%E6%8B%A8%E6%8B%A9%E6%8B%B3%E6%8B%BF%E6%8C%82%E6%8C%87%E6%8C%89%E6%8C%91%E6%8C%A1%E6%8C%A4%E6%8C%A8%E6%8D%A1%E6%8D%A2%E6%8D%AE%E6%8E%89%E6%8E%92%E6%8E%A5%E6%8E%A7%E6%8E%A8%E6%8F%89%E6%8F%8F%E6%8F%90%E6%8F%92%E6%8F%AA%E6%90%AD%E6%91%86%E6%91%87%E6%91%9E%E6%92%91%E6%92%95%E6%92%9E%E6%92%AE%E6%93%A6%E6%94%B6%E6%94%B9%E6%94%BE%E6%95%88%E6%95%99%E6%95%A2%E6%95%A3%E6%95%AC%E6%95%B0%E6%95%B4%E6%96%87%E6%96%97%E6%96%AD%E6%96%B0%E6%96%B9%E6%97%81%E6%97%8B%E6%97%A5%E6%97%A7%E6%97%A9%E6%97%B6%E6%98%8E%E6%98%93%E6%98%9F%E6%98%A8%E6%98%AF%E6%98%BE%E6%99%83%E6%99%95%E6%99%9A%E6%99%A8%E6%99%AE%E6%9A%82%E6%9A%96%E6%9A%97%E6%9B%B2%E6%9B%B4%E6%9B%BF%E6%9C%80%E6%9C%88%E6%9C%89%E6%9C%8D%E6%9C%9D%E6%9C%9F%E6%9C%A8%E6%9C%AC%E6%9C%B5%E6%9C%BA%E6%9D%86%E6%9D%9F%E6%9D%A1%E6%9D%A5%E6%9D%BE%E6%9D%BF%E6%9E%95%E6%9E%9C%E6%9F%93%E6%9F%9C%E6%9F%B1%E6%9F%B4%E6%A0%87%E6%A0%A1%E6%A0%B7%E6%A0%B9%E6%A0%BC%E6%A1%8C%E6%A1%A3%E6%A2%A6%E6%A4%85%E6%A6%82%E6%A7%9B%E6%A8%9F%E6%A8%AA%E6%A9%A1%E6%AC%A1%E6%AD%8C%E6%AD%A3%E6%AD%A5%E6%AD%AA%E6%AD%BB%E6%AE%8A%E6%AE%B5%E6%AF%8D%E6%AF%8F%E6%AF%94%E6%AF%9B%E6%AF%AF%E6%B0%94%E6%B0%B4%E6%B0%B8%E6%B1%A4%E6%B1%BD%E6%B2%99%E6%B2%A1%E6%B2%B3%E6%B3%84%E6%B3%95%E6%B3%A1%E6%B3%A2%E6%B3%B3%E6%B4%97%E6%B4%9E%E6%B5%81%E6%B5%8B%E6%B5%8F%E6%B5%AA%E6%B5%B7%E6%B6%82%E6%B6%88%E6%B7%B1%E6%B8%85%E6%B8%A9%E6%B8%B8%E6%BA%9C%E6%BB%9A%E6%BB%A1%E6%BB%B4%E7%81%AB%E7%81%AF%E7%82%AD%E7%82%AE%E7%82%B8%E7%82%B9%E7%83%82%E7%83%9F%E7%83%A7%E7%83%AD%E7%84%B6%E7%85%A7%E7%88%86%E7%88%AC%E7%88%B1%E7%88%B8%E7%89%87%E7%89%88%E7%89%8C%E7%89%99%E7%89%9B%E7%89%A7%E7%89%A9%E7%89%B9%E7%8A%AC%E7%8A%AF%E7%8A%B6%E7%8B%97%E7%8B%A0%E7%8B%AC%E7%8B%B1%E7%8C%9B%E7%8C%AA%E7%8C%AB%E7%8C%AE%E7%8E%8B%E7%8E%A9%E7%8E%AF%E7%8E%B0%E7%8E%BB%E7%8F%A0%E7%8F%AD%E7%90%83%E7%90%86%E7%92%83%E7%94%9C%E7%94%9F%E7%94%A8%E7%94%B1%E7%94%B5%E7%94%BB%E7%95%8C%E7%95%99%E7%96%BC%E7%98%A6%E7%99%BB%E7%99%BD%E7%99%BE%E7%9A%84%E7%9A%AE%E7%9B%8F%E7%9B%92%E7%9B%96%E7%9B%98%E7%9B%B4%E7%9B%B8%E7%9B%B9%E7%9C%8B%E7%9C%9F%E7%9C%A0%E7%9C%BC%E7%9D%80%E7%9D%81%E7%9D%9B%E7%9D%A1%E7%9E%84%E7%9E%AA%E7%9F%A5%E7%9F%AD%E7%A0%B0%E7%A0%B4%E7%A0%B8%E7%A2%8C%E7%A2%8D%E7%A2%8E%E7%A2%97%E7%A2%B0%E7%A3%81%E7%A4%BA%E7%A4%BC%E7%A6%BB%E7%A7%8D%E7%A7%92%E7%A7%AF%E7%A8%8D%E7%A9%BA%E7%A9%BF%E7%AA%84%E7%AA%97%E7%AA%9C%E7%AA%9D%E7%AB%8B%E7%AB%99%E7%AC%94%E7%AC%AC%E7%AD%89%E7%AD%8B%E7%AD%92%E7%AD%9D%E7%AD%BE%E7%AE%80%E7%AE%97%E7%AF%AE%E7%B1%B3%E7%B1%BB%E7%B2%89%E7%B2%97%E7%B3%96%E7%B4%A7%E7%BA%A2%E7%BA%A6%E7%BA%AB%E7%BA%B1%E7%BA%B8%E7%BA%B9%E7%BA%BD%E7%BA%BF%E7%BB%84%E7%BB%87%E7%BB%8A%E7%BB%8F%E7%BB%93%E7%BB%95%E7%BB%99%E7%BB%9F%E7%BB%A7%E7%BB%AD%E7%BB%B5%E7%BC%93%E7%BC%96%E7%BC%98%E7%BC%9D%E7%BC%B8%E7%BC%BA%E7%BD%91%E7%BD%AE%E7%BE%8A%E7%BE%A4%E7%BE%BD%E7%BF%85%E7%BF%BB%E8%80%81%E8%80%85%E8%80%B3%E8%82%89%E8%82%8B%E8%82%9A%E8%82%A1%E8%82%B2%E8%83%8C%E8%83%96%E8%83%B3%E8%83%BD%E8%84%91%E8%84%9A%E8%84%B8%E8%85%B0%E8%85%BF%E8%86%80%E8%86%8A%E8%87%AA%E8%88%8C%E8%89%B2%E8%8A%B1%E8%8D%89%E8%8D%AF%E8%8F%9C%E8%90%BD%E8%92%99%E8%92%B8%E8%97%8F%E8%99%8E%E8%9B%9B%E8%9B%BE%E8%9C%98%E8%9C%A1%E8%9D%99%E8%9D%A0%E8%A1%80%E8%A1%8C%E8%A1%A3%E8%A1%A8%E8%A2%8B%E8%A2%96%E8%A2%9C%E8%A2%AB%E8%A3%82%E8%A3%B9%E8%A5%BF%E8%A6%81%E8%A7%81%E8%A7%84%E8%A7%86%E8%A7%88%E8%A7%89%E8%A7%92%E8%A7%A6%E8%AD%A6%E8%AE%A4%E8%AE%A9%E8%AE%B0%E8%AE%B8%E8%AE%BE%E8%AF%85%E8%AF%89%E8%AF%95%E8%AF%9D%E8%AF%B4%E8%AF%BB%E8%AF%BE%E8%B0%81%E8%B0%83%E8%B1%9A%E8%B4%B4%E8%B5%A2%E8%B5%B0%E8%B5%B7%E8%B6%85%E8%B6%8A%E8%B7%91%E8%B7%9F%E8%B7%AF%E8%B7%B3%E8%B7%BA%E8%B8%A9%E8%B9%84%E8%B9%B2%E8%BA%AB%E8%BA%B2%E8%BA%BA%E8%BD%A6%E8%BD%AC%E8%BD%AE%E8%BD%AF%E8%BD%BB%E8%BD%BD%E8%BE%AB%E8%BE%B9%E8%BF%87%E8%BF%90%E8%BF%91%E8%BF%94%E8%BF%98%E8%BF%99%E8%BF%9B%E8%BF%9C%E8%BF%9E%E8%BF%BD%E9%80%80%E9%80%81%E9%80%89%E9%80%92%E9%80%9A%E9%80%9F%E9%81%8D%E9%81%93%E9%81%A5%E9%82%A3%E9%83%A8%E9%83%BD%E9%85%8D%E9%86%92%E9%87%8C%E9%87%8D%E9%87%8F%E9%87%91%E9%92%88%E9%92%89%E9%92%9F%E9%92%A2%E9%92%A5%E9%92%A9%E9%92%AE%E9%92%B1%E9%92%BB%E9%93%81%E9%93%83%E9%93%85%E9%93%BA%E9%93%BE%E9%94%88%E9%94%AE%E9%95%9C%E9%95%BF%E9%97%A8%E9%97%AD%E9%97%AE%E9%97%B4%E9%97%B9%E9%97%BB%E9%98%9F%E9%98%B6%E9%98%BF%E9%99%84%E9%9A%8F%E9%9A%90%E9%9A%94%E9%9A%9C%E9%9A%BE%E9%9B%86%E9%9B%95%E9%9B%A8%E9%9B%AA%E9%9B%B6%E9%9C%87%E9%9C%B2%E9%9D%99%E9%9D%A0%E9%9D%A2%E9%9E%8B%E9%9E%AD%E9%9F%B3%E9%A1%B5%E9%A1%B6%E9%A1%BA%E9%A1%BF%E9%A2%84%E9%A2%86%E9%A2%97%E9%A2%98%E9%A2%9C%E9%A3%8E%E9%A3%98%E9%A3%9E%E9%A3%9F%E9%A5%B1%E9%A5%BC%E9%A5%BF%E9%A6%96%E9%A9%AC%E9%AA%97%E9%AA%A8%E9%AA%B0%E9%AB%98%E9%AB%BB%E9%AC%BC%E9%AD%94%E9%B1%BC%E9%B8%A6%E9%B9%A4%E9%BA%BB%E9%BB%8F%E9%BB%91%E9%BC%93%E9%BC%A0%E9%BD%90%EF%BC%81%EF%BC%88%EF%BC%89%EF%BC%8C%EF%BC%9A%EF%BC%9B%EF%BC%9F';
+const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap&text=%20%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~%C3%97%E2%80%94%E2%80%9C%E2%80%9D%E2%80%A6%E2%80%B9%E2%99%AA%E2%9C%B6%E3%80%80%E3%80%81%E3%80%82%E3%80%8C%E3%80%8D%E4%B8%80%E4%B8%83%E4%B8%89%E4%B8%8A%E4%B8%8B%E4%B8%8D%E4%B8%96%E4%B8%9C%E4%B8%A2%E4%B8%A4%E4%B8%AA%E4%B8%AD%E4%B8%B2%E4%B8%B4%E4%B8%B8%E4%B8%BB%E4%B8%BE%E4%B9%85%E4%B9%88%E4%B9%8B%E4%B9%90%E4%B9%9D%E4%B9%9F%E4%B9%A6%E4%B9%B0%E4%B9%B3%E4%BA%86%E4%BA%8B%E4%BA%8C%E4%BA%91%E4%BA%92%E4%BA%94%E4%BA%9B%E4%BA%A4%E4%BA%AE%E4%BA%BA%E4%BB%80%E4%BB%8A%E4%BB%8D%E4%BB%8E%E4%BB%A3%E4%BB%A4%E4%BB%A5%E4%BB%AC%E4%BB%B0%E4%BB%B6%E4%BB%B7%E4%BB%BB%E4%BC%8F%E4%BC%98%E4%BC%9A%E4%BC%9E%E4%BC%A4%E4%BC%B8%E4%BD%8D%E4%BD%8E%E4%BD%8F%E4%BD%93%E4%BD%95%E4%BD%99%E4%BD%9C%E4%BD%A0%E4%BD%B3%E4%BD%BF%E4%BE%A7%E4%BE%BF%E4%BF%9D%E5%80%8D%E5%80%92%E5%80%99%E5%80%BC%E5%81%8F%E5%81%9A%E5%81%9C%E5%81%B7%E5%83%8F%E5%84%BF%E5%85%85%E5%85%88%E5%85%89%E5%85%94%E5%85%A5%E5%85%A8%E5%85%AB%E5%85%AD%E5%85%B1%E5%85%B3%E5%85%B6%E5%85%B7%E5%86%8C%E5%86%8D%E5%86%92%E5%86%99%E5%86%B2%E5%86%B3%E5%86%B7%E5%87%80%E5%87%86%E5%87%89%E5%87%91%E5%87%A0%E5%87%B6%E5%87%BA%E5%87%BB%E5%87%BD%E5%88%80%E5%88%86%E5%88%87%E5%88%92%E5%88%97%E5%88%98%E5%88%99%E5%88%9A%E5%88%9B%E5%88%A0%E5%88%A4%E5%88%AB%E5%88%B0%E5%88%B6%E5%88%BA%E5%88%BB%E5%89%8D%E5%89%A9%E5%89%AA%E5%8A%9B%E5%8A%9E%E5%8A%A0%E5%8A%A8%E5%8B%87%E5%8B%92%E5%8B%A4%E5%8C%85%E5%8C%99%E5%8D%81%E5%8D%83%E5%8D%8A%E5%8D%95%E5%8D%96%E5%8D%A0%E5%8D%A1%E5%8D%B4%E5%8D%B7%E5%8E%85%E5%8E%8B%E5%8E%98%E5%8E%9F%E5%8E%BB%E5%8F%88%E5%8F%89%E5%8F%8C%E5%8F%8D%E5%8F%91%E5%8F%96%E5%8F%97%E5%8F%98%E5%8F%A0%E5%8F%A3%E5%8F%A5%E5%8F%A6%E5%8F%AA%E5%8F%AB%E5%8F%AE%E5%8F%AF%E5%8F%B0%E5%8F%B3%E5%8F%B7%E5%90%83%E5%90%84%E5%90%88%E5%90%8A%E5%90%8C%E5%90%8D%E5%90%8E%E5%90%90%E5%90%91%E5%90%93%E5%90%97%E5%90%9E%E5%90%A6%E5%90%A7%E5%90%AC%E5%90%B5%E5%90%B8%E5%90%B9%E5%91%8A%E5%91%9C%E5%91%A8%E5%91%BC%E5%91%BD%E5%92%8C%E5%92%92%E5%92%94%E5%92%95%E5%92%9A%E5%92%AC%E5%93%8D%E5%93%94%E5%93%97%E5%93%A8%E5%93%AA%E5%93%B2%E5%94%B1%E5%95%84%E5%95%A6%E5%95%AA%E5%96%82%E5%96%98%E5%96%9D%E5%96%B7%E5%97%92%E5%97%9D%E5%97%A4%E5%98%80%E5%98%98%E5%98%B4%E5%99%8E%E5%99%97%E5%99%9C%E5%99%A8%E5%9A%BC%E5%9B%9B%E5%9B%9E%E5%9B%A2%E5%9B%B0%E5%9B%B4%E5%9B%BD%E5%9B%BE%E5%9C%86%E5%9C%88%E5%9C%9F%E5%9C%A8%E5%9C%B0%E5%9C%BA%E5%9D%8F%E5%9D%90%E5%9D%91%E5%9D%97%E5%9E%82%E5%9E%AB%E5%A0%86%E5%A2%99%E5%A2%A8%E5%A3%81%E5%A3%B0%E5%A3%B3%E5%A3%B6%E5%A4%84%E5%A4%87%E5%A4%96%E5%A4%9A%E5%A4%9C%E5%A4%9F%E5%A4%A7%E5%A4%A9%E5%A4%AA%E5%A4%AE%E5%A4%B1%E5%A4%B4%E5%A4%B9%E5%A5%91%E5%A5%96%E5%A5%97%E5%A5%B6%E5%A5%B9%E5%A5%BD%E5%A6%88%E5%A7%8B%E5%A9%86%E5%AD%90%E5%AD%97%E5%AD%98%E5%AD%A6%E5%AE%83%E5%AE%88%E5%AE%89%E5%AE%8C%E5%AE%9A%E5%AE%9E%E5%AE%A4%E5%AE%B6%E5%AE%B9%E5%AF%86%E5%AF%B9%E5%AF%BB%E5%B0%81%E5%B0%84%E5%B0%8F%E5%B0%91%E5%B0%96%E5%B0%B1%E5%B0%BA%E5%B0%BE%E5%B1%80%E5%B1%82%E5%B1%8B%E5%B1%8F%E5%B1%91%E5%B2%81%E5%B7%A5%E5%B7%A6%E5%B7%A8%E5%B7%AE%E5%B7%B1%E5%B7%B2%E5%B7%B4%E5%B7%BE%E5%B8%83%E5%B8%88%E5%B8%9A%E5%B8%A6%E5%B8%A7%E5%B8%AD%E5%B8%AE%E5%B8%B8%E5%B8%BD%E5%B9%85%E5%B9%95%E5%B9%B2%E5%B9%B3%E5%B9%B4%E5%BA%8A%E5%BA%95%E5%BA%9F%E5%BA%A6%E5%BB%8A%E5%BC%80%E5%BC%84%E5%BC%8F%E5%BC%A0%E5%BC%AF%E5%BC%B9%E5%BD%92%E5%BD%93%E5%BD%95%E5%BD%B1%E5%BE%80%E5%BE%84%E5%BE%88%E5%BE%8B%E5%BE%97%E5%BE%AA%E5%BF%83%E5%BF%98%E5%BF%AB%E6%80%81%E6%80%8E%E6%80%AA%E6%80%BB%E6%81%B6%E6%83%B3%E6%84%8F%E6%84%A3%E6%84%BF%E6%85%A2%E6%86%8B%E6%88%8F%E6%88%90%E6%88%91%E6%88%96%E6%88%98%E6%88%AA%E6%88%B4%E6%88%BF%E6%89%80%E6%89%87%E6%89%8B%E6%89%8D%E6%89%8E%E6%89%93%E6%89%94%E6%89%A3%E6%89%AB%E6%89%AF%E6%89%B9%E6%89%BE%E6%8A%8A%E6%8A%93%E6%8A%98%E6%8A%A5%E6%8A%AB%E6%8A%AC%E6%8A%B1%E6%8A%BD%E6%8B%89%E6%8B%8D%E6%8B%90%E6%8B%96%E6%8B%9B%E6%8B%A6%E6%8B%A8%E6%8B%A9%E6%8B%B3%E6%8B%BF%E6%8C%82%E6%8C%87%E6%8C%89%E6%8C%91%E6%8C%A1%E6%8C%A4%E6%8C%A8%E6%8D%A1%E6%8D%A2%E6%8D%AE%E6%8E%89%E6%8E%92%E6%8E%A5%E6%8E%A7%E6%8E%A8%E6%8F%89%E6%8F%90%E6%8F%92%E6%8F%AA%E6%90%AD%E6%91%86%E6%91%87%E6%91%9E%E6%92%91%E6%92%95%E6%92%9E%E6%92%AE%E6%93%A6%E6%94%B6%E6%94%B9%E6%94%BE%E6%95%88%E6%95%99%E6%95%A2%E6%95%A3%E6%95%AC%E6%95%B0%E6%95%B4%E6%96%87%E6%96%97%E6%96%AD%E6%96%B0%E6%96%B9%E6%97%81%E6%97%8B%E6%97%A5%E6%97%A7%E6%97%A9%E6%97%B6%E6%98%8E%E6%98%93%E6%98%9F%E6%98%A8%E6%98%AF%E6%98%BE%E6%99%83%E6%99%95%E6%99%9A%E6%99%A8%E6%99%AE%E6%9A%82%E6%9A%96%E6%9A%97%E6%9B%B2%E6%9B%B4%E6%9B%BF%E6%9C%80%E6%9C%88%E6%9C%89%E6%9C%8D%E6%9C%9D%E6%9C%9F%E6%9C%A8%E6%9C%AC%E6%9C%B5%E6%9C%BA%E6%9D%86%E6%9D%9F%E6%9D%A1%E6%9D%A5%E6%9D%BE%E6%9D%BF%E6%9E%95%E6%9E%9C%E6%9F%93%E6%9F%9C%E6%9F%B1%E6%9F%B4%E6%A0%87%E6%A0%A1%E6%A0%B7%E6%A0%B9%E6%A0%BC%E6%A1%8C%E6%A1%A3%E6%A2%A6%E6%A4%85%E6%A6%82%E6%A7%9B%E6%A8%9F%E6%A8%AA%E6%A9%A1%E6%AC%A1%E6%AD%8C%E6%AD%A3%E6%AD%A5%E6%AD%AA%E6%AD%BB%E6%AE%8A%E6%AE%B5%E6%AF%8D%E6%AF%8F%E6%AF%94%E6%AF%9B%E6%AF%AF%E6%B0%94%E6%B0%B4%E6%B0%B8%E6%B1%A4%E6%B1%BD%E6%B2%99%E6%B2%A1%E6%B2%B3%E6%B3%84%E6%B3%95%E6%B3%A1%E6%B3%A2%E6%B3%B3%E6%B4%97%E6%B4%9E%E6%B5%81%E6%B5%8B%E6%B5%8F%E6%B5%AA%E6%B5%B7%E6%B6%82%E6%B6%88%E6%B7%B1%E6%B8%85%E6%B8%A9%E6%B8%B8%E6%BA%9C%E6%BB%91%E6%BB%9A%E6%BB%A1%E6%BB%B4%E7%81%AB%E7%81%AF%E7%82%AD%E7%82%AE%E7%82%B8%E7%82%B9%E7%83%82%E7%83%9F%E7%83%A7%E7%83%AD%E7%84%B6%E7%85%A7%E7%88%86%E7%88%AC%E7%88%B1%E7%88%B8%E7%89%87%E7%89%88%E7%89%8C%E7%89%99%E7%89%9B%E7%89%A7%E7%89%A9%E7%89%B9%E7%8A%AC%E7%8A%AF%E7%8A%B6%E7%8B%97%E7%8B%A0%E7%8B%AC%E7%8B%B1%E7%8C%9B%E7%8C%AA%E7%8C%AB%E7%8C%AE%E7%8E%8B%E7%8E%A9%E7%8E%AF%E7%8E%B0%E7%8E%BB%E7%8F%A0%E7%8F%AD%E7%90%83%E7%90%86%E7%92%83%E7%94%9C%E7%94%9F%E7%94%A8%E7%94%B1%E7%94%B5%E7%94%BB%E7%95%8C%E7%95%99%E7%96%BC%E7%98%A6%E7%99%BB%E7%99%BD%E7%99%BE%E7%9A%84%E7%9A%AE%E7%9B%8F%E7%9B%92%E7%9B%96%E7%9B%98%E7%9B%B4%E7%9B%B8%E7%9B%B9%E7%9C%8B%E7%9C%9F%E7%9C%A0%E7%9C%BC%E7%9D%80%E7%9D%81%E7%9D%9B%E7%9D%A1%E7%9E%84%E7%9E%AA%E7%9F%A5%E7%9F%AD%E7%A0%B0%E7%A0%B4%E7%A0%B8%E7%A2%8C%E7%A2%8D%E7%A2%8E%E7%A2%97%E7%A2%B0%E7%A3%81%E7%A4%BA%E7%A4%BC%E7%A6%BB%E7%A7%8D%E7%A7%92%E7%A7%AF%E7%A8%8D%E7%A9%BA%E7%A9%BF%E7%AA%84%E7%AA%97%E7%AA%9C%E7%AA%9D%E7%AB%8B%E7%AB%99%E7%AC%94%E7%AC%AC%E7%AD%89%E7%AD%8B%E7%AD%92%E7%AD%9D%E7%AD%BE%E7%AE%80%E7%AE%97%E7%AF%AE%E7%B1%B3%E7%B1%BB%E7%B2%89%E7%B2%97%E7%B3%96%E7%B4%A0%E7%B4%A7%E7%BA%A2%E7%BA%A6%E7%BA%AB%E7%BA%B1%E7%BA%B8%E7%BA%B9%E7%BA%BD%E7%BA%BF%E7%BB%84%E7%BB%87%E7%BB%88%E7%BB%8A%E7%BB%8F%E7%BB%93%E7%BB%95%E7%BB%98%E7%BB%99%E7%BB%9F%E7%BB%A7%E7%BB%AD%E7%BB%B5%E7%BC%93%E7%BC%96%E7%BC%98%E7%BC%9D%E7%BC%A9%E7%BC%B8%E7%BC%BA%E7%BD%91%E7%BD%AE%E7%BE%8A%E7%BE%A4%E7%BE%BD%E7%BF%85%E7%BF%BB%E8%80%81%E8%80%85%E8%80%B3%E8%82%89%E8%82%8B%E8%82%9A%E8%82%A1%E8%82%B2%E8%83%8C%E8%83%96%E8%83%B3%E8%83%BD%E8%84%91%E8%84%9A%E8%84%B8%E8%85%B0%E8%85%BF%E8%86%80%E8%86%8A%E8%87%AA%E8%88%8C%E8%89%B2%E8%8A%B1%E8%8D%89%E8%8D%AF%E8%8F%9C%E8%90%BD%E8%92%99%E8%92%B8%E8%97%8F%E8%99%8E%E8%9B%9B%E8%9B%BE%E8%9C%98%E8%9C%A1%E8%9D%99%E8%9D%A0%E8%A1%80%E8%A1%8C%E8%A1%A3%E8%A1%A8%E8%A2%8B%E8%A2%96%E8%A2%9C%E8%A2%AB%E8%A3%81%E8%A3%82%E8%A3%85%E8%A3%B9%E8%A5%BF%E8%A6%81%E8%A6%86%E8%A7%81%E8%A7%84%E8%A7%86%E8%A7%88%E8%A7%89%E8%A7%92%E8%A7%A6%E8%AD%A6%E8%AE%A4%E8%AE%A9%E8%AE%B0%E8%AE%B8%E8%AE%BE%E8%AF%85%E8%AF%89%E8%AF%95%E8%AF%9D%E8%AF%B4%E8%AF%BB%E8%AF%BE%E8%B0%81%E8%B0%83%E8%B1%9A%E8%B4%B4%E8%B5%A2%E8%B5%B0%E8%B5%B7%E8%B6%85%E8%B6%8A%E8%B7%91%E8%B7%9F%E8%B7%AF%E8%B7%B3%E8%B7%BA%E8%B8%A9%E8%B9%84%E8%B9%B2%E8%BA%AB%E8%BA%B2%E8%BA%BA%E8%BD%A6%E8%BD%AC%E8%BD%AE%E8%BD%AF%E8%BD%BB%E8%BD%BD%E8%BE%93%E8%BE%AB%E8%BE%B9%E8%BF%87%E8%BF%90%E8%BF%91%E8%BF%94%E8%BF%98%E8%BF%99%E8%BF%9B%E8%BF%9C%E8%BF%9E%E8%BF%BD%E9%80%80%E9%80%81%E9%80%89%E9%80%92%E9%80%9A%E9%80%9F%E9%81%8D%E9%81%93%E9%81%A5%E9%82%A3%E9%83%A8%E9%83%BD%E9%85%8D%E9%86%92%E9%87%8C%E9%87%8D%E9%87%8F%E9%87%91%E9%92%88%E9%92%89%E9%92%9F%E9%92%A2%E9%92%A5%E9%92%A9%E9%92%AE%E9%92%B1%E9%92%BB%E9%93%81%E9%93%83%E9%93%85%E9%93%BA%E9%93%BE%E9%94%88%E9%94%99%E9%94%AE%E9%95%9C%E9%95%BF%E9%97%A8%E9%97%AD%E9%97%AE%E9%97%B4%E9%97%B9%E9%97%BB%E9%98%9F%E9%98%B6%E9%98%BF%E9%99%84%E9%99%85%E9%9A%8F%E9%9A%90%E9%9A%94%E9%9A%9C%E9%9A%BE%E9%9B%86%E9%9B%95%E9%9B%A8%E9%9B%AA%E9%9B%B6%E9%9C%87%E9%9C%B2%E9%9D%99%E9%9D%A0%E9%9D%A2%E9%9E%8B%E9%9E%AD%E9%9F%B3%E9%A1%B5%E9%A1%B6%E9%A1%BA%E9%A1%BF%E9%A2%84%E9%A2%86%E9%A2%97%E9%A2%98%E9%A2%9C%E9%A3%8E%E9%A3%98%E9%A3%9E%E9%A3%9F%E9%A5%B1%E9%A5%BC%E9%A5%BF%E9%A6%96%E9%A9%AC%E9%AA%97%E9%AA%A8%E9%AA%B0%E9%AB%98%E9%AB%BB%E9%AC%BC%E9%AD%94%E9%B1%BC%E9%B8%A6%E9%B9%A4%E9%BA%BB%E9%BB%8F%E9%BB%91%E9%BC%93%E9%BC%A0%E9%BD%90%EF%BC%81%EF%BC%88%EF%BC%89%EF%BC%8C%EF%BC%9A%EF%BC%9B%EF%BC%9F';
 l.onload=()=>document.fonts.load('700 24px "ZCOOL KuaiLe"','失眠').then(()=>SHEET.clear()).catch(()=>{});document.head.append(l)}</script></body></html>
